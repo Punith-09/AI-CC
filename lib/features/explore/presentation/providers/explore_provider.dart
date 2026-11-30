@@ -7,12 +7,7 @@ import 'package:aicc/features/artist_profile/presentation/providers/profile_prov
 import 'package:aicc/features/explore/data/models/talent_model.dart';
 import 'package:aicc/features/explore/data/repository/explore_repository.dart';
 
-enum ExploreSortOption {
-  firstToLast,
-  lastToFirst,
-  nameAtoZ,
-  nameZtoA,
-}
+enum ExploreSortOption { firstToLast, lastToFirst, nameAtoZ, nameZtoA }
 
 class ExploreProvider with ChangeNotifier {
   final ExploreRepository _repository;
@@ -153,10 +148,10 @@ class ExploreProvider with ChangeNotifier {
       final effectiveLocation = filterCity.isNotEmpty
           ? filterCity
           : (filterState.isNotEmpty
-              ? filterState
-              : (_selectedLocation.isEmpty || _selectedLocation == 'Anywhere'
-                  ? null
-                  : _selectedLocation));
+                ? filterState
+                : (_selectedLocation.isEmpty || _selectedLocation == 'Anywhere'
+                      ? null
+                      : _selectedLocation));
 
       var results = await _repository.getExploreUsers(
         query: _searchQuery.isEmpty ? null : _searchQuery,
@@ -198,13 +193,13 @@ class ExploreProvider with ChangeNotifier {
           return false;
         }
         if (currentUserEmail != null && currentUserEmail.isNotEmpty) {
-          final emailPrefix =
-              currentUserEmail.split('@').first.trim().toLowerCase();
+          final emailPrefix = currentUserEmail
+              .split('@')
+              .first
+              .trim()
+              .toLowerCase();
           if (talent.name.trim().toLowerCase() == emailPrefix ||
-              talent.handle
-                  .replaceAll('@', '')
-                  .trim()
-                  .toLowerCase() ==
+              talent.handle.replaceAll('@', '').trim().toLowerCase() ==
                   emailPrefix) {
             return false;
           }
@@ -337,7 +332,11 @@ class ExploreProvider with ChangeNotifier {
       if (talent.id.isEmpty) return talent;
 
       final cached = _locationByUserId[talent.id];
-      if (cached != null && (cached.hasCity || cached.gender.isNotEmpty || cached.skills.isNotEmpty || cached.languages.isNotEmpty)) {
+      if (cached != null &&
+          (cached.hasCity ||
+              cached.gender.isNotEmpty ||
+              cached.skills.isNotEmpty ||
+              cached.languages.isNotEmpty)) {
         return cached;
       }
 
@@ -346,14 +345,20 @@ class ExploreProvider with ChangeNotifier {
         final enriched = talent.copyWith(
           city: profile.city.isNotEmpty ? profile.city : talent.city,
           state: profile.state.isNotEmpty ? profile.state : talent.state,
-          country: profile.country.isNotEmpty ? profile.country : talent.country,
+          country: profile.country.isNotEmpty
+              ? profile.country
+              : talent.country,
           gender: profile.gender.isNotEmpty ? profile.gender : talent.gender,
           age: profile.age > 0 ? profile.age : talent.age,
-          languages: profile.languages.isNotEmpty ? profile.languages : talent.languages,
+          languages: profile.languages.isNotEmpty
+              ? profile.languages
+              : talent.languages,
           heightFt: profile.heightFt > 0 ? profile.heightFt : talent.heightFt,
           skills: profile.skills.isNotEmpty ? profile.skills : talent.skills,
           role: profile.role.isNotEmpty ? profile.role : talent.role,
-          projectType: profile.projectType.isNotEmpty ? profile.projectType : talent.projectType,
+          projectType: profile.projectType.isNotEmpty
+              ? profile.projectType
+              : talent.projectType,
         );
         _locationByUserId[talent.id] = enriched;
         return enriched;
@@ -365,6 +370,13 @@ class ExploreProvider with ChangeNotifier {
     return Future.wait(futures);
   }
 
+  void removeUser(String userId) {
+    if (userId.isEmpty) return;
+    final oldLength = _talents.length;
+    _talents.removeWhere((talent) => talent.id == userId);
+    _locationByUserId.remove(userId);
+    if (_talents.length != oldLength) notifyListeners();
+  }
 
   /// Clears state when the user logs out so the next user sees a fresh list.
   void clearForLogout() {

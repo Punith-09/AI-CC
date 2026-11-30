@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 class SmallColorLines extends StatelessWidget {
-  const SmallColorLines();
+  const SmallColorLines({super.key});
 
   @override
   Widget build(BuildContext context) {

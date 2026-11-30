@@ -1,3 +1,5 @@
+import '../../../safety/data/models/safety_models.dart';
+
 class RegisterRequest {
   final String username;
   final String email;
@@ -44,6 +46,8 @@ class RegisterRequest {
   final String? resume;
   final String? awards;
   final String? bio;
+  final bool termsAccepted;
+  final String termsVersion;
 
   RegisterRequest({
     required this.username,
@@ -91,6 +95,8 @@ class RegisterRequest {
     this.resume,
     this.awards,
     this.bio,
+    this.termsAccepted = false,
+    this.termsVersion = SafetyTerms.version,
   });
 
   Map<String, dynamic> toJson() {
@@ -102,8 +108,10 @@ class RegisterRequest {
       'mobile': mobile,
       'age': age,
       'gender': gender,
+      'termsAccepted': termsAccepted,
+      'termsVersion': termsVersion,
     };
-    
+
     if (fullName != null) data['fullName'] = fullName;
     if (stageName != null) data['stageName'] = stageName;
     if (dob != null) data['dob'] = dob;
@@ -115,7 +123,8 @@ class RegisterRequest {
     if (experience != null) data['experience'] = experience;
     if (skills != null) data['skills'] = skills;
     if (languages != null) data['languages'] = languages;
-    if (preferredLanguage != null) data['preferredLanguage'] = preferredLanguage;
+    if (preferredLanguage != null)
+      data['preferredLanguage'] = preferredLanguage;
     if (qualification != null) data['qualification'] = qualification;
     if (institute != null) data['institute'] = institute;
     if (occupation != null) data['occupation'] = occupation;
@@ -129,7 +138,8 @@ class RegisterRequest {
     if (hairColor != null) data['hairColor'] = hairColor;
     if (eyeColor != null) data['eyeColor'] = eyeColor;
     if (preferredRole != null) data['preferredRole'] = preferredRole;
-    if (travelAvailability != null) data['travelAvailability'] = travelAvailability;
+    if (travelAvailability != null)
+      data['travelAvailability'] = travelAvailability;
     if (nightShoots != null) data['nightShoots'] = nightShoots;
     if (headshot != null) data['headshot'] = headshot;
     if (fullBody != null) data['fullBody'] = fullBody;

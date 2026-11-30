@@ -24,7 +24,7 @@ class SkillChip extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: selected
-              ? const Color(0xFF123B4A).withOpacity(0.15)
+              ? const Color(0xFF123B4A).withValues(alpha: 0.15)
               : const Color(0xff2C2C35),
           borderRadius: BorderRadius.circular(25),
           border: Border.all(

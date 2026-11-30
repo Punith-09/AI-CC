@@ -3,7 +3,7 @@ class GlowDot extends StatelessWidget {
   final Color color;
   final double size;
 
-  const GlowDot({
+  const GlowDot({super.key, 
     required this.color,
     required this.size,
   });
@@ -18,7 +18,7 @@ class GlowDot extends StatelessWidget {
         shape: BoxShape.circle,
         boxShadow: [
           BoxShadow(
-            color: color.withOpacity(.8),
+            color: color.withValues(alpha: .8),
             blurRadius: 10,
             spreadRadius: 2,
           ),

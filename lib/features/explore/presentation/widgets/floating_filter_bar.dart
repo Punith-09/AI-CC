@@ -23,11 +23,11 @@ class FloatingFilterBar extends StatelessWidget {
               color: AppColors.card,
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
-                color: AppColors.border.withOpacity(.4),
+                color: AppColors.border.withValues(alpha: .4),
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(.35),
+                  color: Colors.black.withValues(alpha: .35),
                   blurRadius: 18,
                   offset: const Offset(0, 8),
                 )

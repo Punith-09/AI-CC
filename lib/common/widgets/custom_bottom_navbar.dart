@@ -35,7 +35,6 @@ class CustomBottomNavbar extends StatelessWidget {
       case AppRoutes.auditions:
         return 4;
       case AppRoutes.artistProfile:
-      case AppRoutes.subscription:
       case AppRoutes.editArtistProfile:
         return 5;
       default:

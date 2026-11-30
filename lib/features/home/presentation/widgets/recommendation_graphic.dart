@@ -24,7 +24,7 @@ class RecommendationGraphic extends StatelessWidget {
               shape: BoxShape.circle,
 
               border: Border.all(
-                color: Colors.blue.withOpacity(.15),
+                color: Colors.blue.withValues(alpha: .15),
               ),
             ),
           ),
@@ -37,7 +37,7 @@ class RecommendationGraphic extends StatelessWidget {
               shape: BoxShape.circle,
 
               border: Border.all(
-                color: Colors.blue.withOpacity(.25),
+                color: Colors.blue.withValues(alpha: .25),
               ),
             ),
           ),

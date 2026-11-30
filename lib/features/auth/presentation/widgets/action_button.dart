@@ -10,7 +10,7 @@ class ActionButton extends StatelessWidget {
   final Color? glowColor;
   final VoidCallback onTap;
 
-  const ActionButton({
+  const ActionButton({super.key, 
     required this.title,
     required this.icon,
     required this.borderColor,
@@ -54,8 +54,8 @@ class ActionButton extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           borderRadius: BorderRadius.circular(13),
-          splashColor: Colors.white.withOpacity(.08),
-          highlightColor: Colors.white.withOpacity(.04),
+          splashColor: Colors.white.withValues(alpha: .08),
+          highlightColor: Colors.white.withValues(alpha: .04),
           onTap: onTap,
           child: Row(
             children: [
@@ -69,7 +69,7 @@ class ActionButton extends StatelessWidget {
                   shape: BoxShape.circle,
                   color: const Color(0x18000000),
                   border: Border.all(
-                    color: Colors.white.withOpacity(.12),
+                    color: Colors.white.withValues(alpha: .12),
                     width: 1,
                   ),
                 ),

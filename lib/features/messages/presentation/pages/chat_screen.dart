@@ -16,6 +16,8 @@ import '../providers/messages_provider.dart';
 import '../widgets/chat_input.dart';
 import '../widgets/message_bubble.dart';
 import '../widgets/profile_header.dart';
+import '../../../safety/data/models/safety_models.dart';
+import '../../../safety/presentation/widgets/safety_actions.dart';
 
 class ChatScreen extends StatefulWidget {
   final ChatModel? chat;
@@ -46,9 +48,14 @@ class _ChatScreenState extends State<ChatScreen> {
             final dioClient = GetIt.instance<DioClient>();
             final meRes = await dioClient.get(ApiEndpoints.profileMe);
             if (meRes.data is Map) {
-              final meData = meRes.data['data'] ?? meRes.data['user'] ?? meRes.data;
+              final meData =
+                  meRes.data['data'] ?? meRes.data['user'] ?? meRes.data;
               if (meData is Map) {
-                final meId = meData['_id']?.toString() ?? meData['id']?.toString() ?? meData['userId']?.toString() ?? '';
+                final meId =
+                    meData['_id']?.toString() ??
+                    meData['id']?.toString() ??
+                    meData['userId']?.toString() ??
+                    '';
                 if (meId.isNotEmpty) {
                   await LocalStorage.instance.saveUserId(meId);
                   if (mounted) setState(() => _currentUserId = meId);
@@ -62,7 +69,9 @@ class _ChatScreenState extends State<ChatScreen> {
             context.read<MessagesProvider>().markChatAsRead(_chat!.id);
             _loadMessages();
           } else if (_chat!.participantId.isNotEmpty) {
-            final newChat = await context.read<MessagesProvider>().startChat(_chat!.participantId);
+            final newChat = await context.read<MessagesProvider>().startChat(
+              _chat!.participantId,
+            );
             if (newChat != null && mounted) {
               setState(() => _chat = newChat);
               _loadMessages();
@@ -74,7 +83,10 @@ class _ChatScreenState extends State<ChatScreen> {
       // Poll messages every 3 seconds while in chat
       _pollingTimer = Timer.periodic(const Duration(seconds: 3), (_) {
         if (mounted && _chat != null && _chat!.id.isNotEmpty) {
-          context.read<MessagesProvider>().fetchMessages(_chat!.id, silent: true);
+          context.read<MessagesProvider>().fetchMessages(
+            _chat!.id,
+            silent: true,
+          );
         }
       });
     }
@@ -95,7 +107,8 @@ class _ChatScreenState extends State<ChatScreen> {
     _scrollToBottom();
 
     // Check if participant name is empty or needs resolution
-    if (_chat != null && (_chat!.participantName.isEmpty || _chat!.participantAvatar.isEmpty)) {
+    if (_chat != null &&
+        (_chat!.participantName.isEmpty || _chat!.participantAvatar.isEmpty)) {
       String resolvedUserId = _chat!.participantId;
       if (resolvedUserId.isEmpty) {
         final msgs = provider.messagesForChat(_chat!.id);
@@ -122,9 +135,24 @@ class _ChatScreenState extends State<ChatScreen> {
           if (list != null) {
             for (final c in list) {
               if (c is Map && (c['id'] == _chat!.id || c['_id'] == _chat!.id)) {
-                final cId = (c['creatorId'] ?? c['creator_id'] ?? c['participantId'])?.toString() ?? '';
-                final cName = (c['creatorName'] ?? c['creator_name'] ?? c['name'] ?? c['fullName'])?.toString() ?? '';
-                final cPic = (c['creatorPic'] ?? c['creator_pic'] ?? c['profilePhoto'] ?? c['avatar'])?.toString() ?? '';
+                final cId =
+                    (c['creatorId'] ?? c['creator_id'] ?? c['participantId'])
+                        ?.toString() ??
+                    '';
+                final cName =
+                    (c['creatorName'] ??
+                            c['creator_name'] ??
+                            c['name'] ??
+                            c['fullName'])
+                        ?.toString() ??
+                    '';
+                final cPic =
+                    (c['creatorPic'] ??
+                            c['creator_pic'] ??
+                            c['profilePhoto'] ??
+                            c['avatar'])
+                        ?.toString() ??
+                    '';
                 if (cId.isNotEmpty) resolvedUserId = cId;
                 if (cName.isNotEmpty || cPic.isNotEmpty) {
                   if (mounted) {
@@ -144,10 +172,14 @@ class _ChatScreenState extends State<ChatScreen> {
         } catch (_) {}
       }
 
-      if (resolvedUserId.isNotEmpty && (_chat?.participantName.isEmpty == true || _chat?.participantAvatar.isEmpty == true)) {
+      if (resolvedUserId.isNotEmpty &&
+          (_chat?.participantName.isEmpty == true ||
+              _chat?.participantAvatar.isEmpty == true)) {
         try {
           final dioClient = GetIt.instance<DioClient>();
-          final res = await dioClient.get(ApiEndpoints.userProfile(resolvedUserId));
+          final res = await dioClient.get(
+            ApiEndpoints.userProfile(resolvedUserId),
+          );
           final data = res.data;
           Map<String, dynamic> p = {};
           if (data is Map<String, dynamic>) {
@@ -155,7 +187,9 @@ class _ChatScreenState extends State<ChatScreen> {
               final d = data['data'] as Map<String, dynamic>;
               p = d['user'] is Map<String, dynamic>
                   ? d['user'] as Map<String, dynamic>
-                  : (d['talent'] is Map<String, dynamic> ? d['talent'] as Map<String, dynamic> : d);
+                  : (d['talent'] is Map<String, dynamic>
+                        ? d['talent'] as Map<String, dynamic>
+                        : d);
             } else if (data['user'] is Map<String, dynamic>) {
               p = data['user'] as Map<String, dynamic>;
             } else if (data['talent'] is Map<String, dynamic>) {
@@ -164,12 +198,27 @@ class _ChatScreenState extends State<ChatScreen> {
               p = data;
             }
           }
-          final name = p['fullName']?.toString() ?? p['name']?.toString() ?? p['username']?.toString() ?? p['displayName'] ?? '';
-          final avatar = p['profilePhoto']?.toString() ?? p['profileImage']?.toString() ?? p['profile_photo']?.toString() ?? p['avatar']?.toString() ?? p['pic'] ?? p['photo'] ?? '';
+          final name =
+              p['fullName']?.toString() ??
+              p['name']?.toString() ??
+              p['username']?.toString() ??
+              p['displayName'] ??
+              '';
+          final avatar =
+              p['profilePhoto']?.toString() ??
+              p['profileImage']?.toString() ??
+              p['profile_photo']?.toString() ??
+              p['avatar']?.toString() ??
+              p['pic'] ??
+              p['photo'] ??
+              '';
           final rawRole = p['role'] ?? p['roles'] ?? p['category'] ?? p['type'];
-          final role = (rawRole is List && rawRole.isNotEmpty) ? rawRole.first.toString() : (rawRole?.toString() ?? '');
+          final role = (rawRole is List && rawRole.isNotEmpty)
+              ? rawRole.first.toString()
+              : (rawRole?.toString() ?? '');
 
-          if (mounted && (name.isNotEmpty || avatar.isNotEmpty || role.isNotEmpty)) {
+          if (mounted &&
+              (name.isNotEmpty || avatar.isNotEmpty || role.isNotEmpty)) {
             setState(() {
               _chat = _chat?.copyWith(
                 participantId: resolvedUserId,
@@ -209,8 +258,6 @@ class _ChatScreenState extends State<ChatScreen> {
     _scrollToBottom(animated: true);
   }
 
-
-
   @override
   Widget build(BuildContext context) {
     final chat = _chat;
@@ -245,7 +292,24 @@ class _ChatScreenState extends State<ChatScreen> {
           fontSize: 18,
         ),
       ),
-      actions: const [],
+      actions: chat == null || chat.participantId.isEmpty
+          ? const []
+          : [
+              IconButton(
+                tooltip: 'Conversation options',
+                icon: Icon(Icons.more_vert, color: titleColor),
+                onPressed: () => SafetyActions.showUserMenu(
+                  context,
+                  targetType: ReportTargetType.profile,
+                  targetId: chat.participantId,
+                  userId: chat.participantId,
+                  displayName: chat.participantName,
+                  onBlocked: () {
+                    if (mounted) context.pop();
+                  },
+                ),
+              ),
+            ],
     );
 
     final chatContent = Column(
@@ -255,7 +319,10 @@ class _ChatScreenState extends State<ChatScreen> {
           chat: chat,
           onViewProfile: () {
             if (chat?.participantId.isNotEmpty == true) {
-              context.push(AppRoutes.exploreProfile, extra: chat!.participantId);
+              context.push(
+                AppRoutes.exploreProfile,
+                extra: chat!.participantId,
+              );
             }
           },
         ),
@@ -293,7 +360,9 @@ class _ChatScreenState extends State<ChatScreen> {
                           'No messages yet.\nSay hello! 👋',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: isDark ? AppColors.darkTextSecondary : const Color(0xFF64748B),
+                            color: isDark
+                                ? AppColors.darkTextSecondary
+                                : const Color(0xFF64748B),
                             fontSize: 15,
                           ),
                         ),
@@ -307,7 +376,8 @@ class _ChatScreenState extends State<ChatScreen> {
                       itemCount: messages.length,
                       itemBuilder: (context, index) {
                         final msg = messages[index];
-                        final isMe = msg.isMe ||
+                        final isMe =
+                            msg.isMe ||
                             (_currentUserId != null &&
                                 _currentUserId!.isNotEmpty &&
                                 msg.senderId == _currentUserId);
@@ -316,11 +386,15 @@ class _ChatScreenState extends State<ChatScreen> {
                         Widget? separator;
                         final curDay = _dayOf(msg.createdAt);
                         if (index == 0) {
-                          separator = _DateChip(label: _dateLabel(msg.createdAt));
+                          separator = _DateChip(
+                            label: _dateLabel(msg.createdAt),
+                          );
                         } else {
                           final prevDay = _dayOf(messages[index - 1].createdAt);
                           if (prevDay != curDay) {
-                            separator = _DateChip(label: _dateLabel(msg.createdAt));
+                            separator = _DateChip(
+                              label: _dateLabel(msg.createdAt),
+                            );
                           }
                         }
 
@@ -328,11 +402,25 @@ class _ChatScreenState extends State<ChatScreen> {
                           children: [
                             ?separator,
                             if (separator != null) const SizedBox(height: 8),
-                            MessageBubble(
-                              isSender: isMe,
-                              message: msg.content,
-                              time: _formatTime(msg.createdAt),
-                              participantAvatar: chat.participantAvatar,
+                            GestureDetector(
+                              onLongPress: isMe || msg.id.isEmpty
+                                  ? null
+                                  : () => SafetyActions.showUserMenu(
+                                      context,
+                                      targetType: ReportTargetType.message,
+                                      targetId: msg.id,
+                                      userId: msg.senderId,
+                                      displayName: chat.participantName,
+                                      onBlocked: () {
+                                        if (mounted) context.pop();
+                                      },
+                                    ),
+                              child: MessageBubble(
+                                isSender: isMe,
+                                message: msg.content,
+                                time: _formatTime(msg.createdAt),
+                                participantAvatar: chat.participantAvatar,
+                              ),
                             ),
                             const SizedBox(height: 12),
                           ],
@@ -356,7 +444,9 @@ class _ChatScreenState extends State<ChatScreen> {
 
     if (isDesktop) {
       return Scaffold(
-        backgroundColor: isDark ? AppColors.darkScaffold : const Color(0xFFF1F5F9),
+        backgroundColor: isDark
+            ? AppColors.darkScaffold
+            : const Color(0xFFF1F5F9),
         resizeToAvoidBottomInset: true,
         appBar: appBar,
         body: Center(
@@ -367,14 +457,14 @@ class _ChatScreenState extends State<ChatScreen> {
                 color: bodyBg,
                 border: Border.symmetric(
                   vertical: BorderSide(
-                    color: isDark ? AppColors.darkBorder : const Color(0xFFE2E8F0),
+                    color: isDark
+                        ? AppColors.darkBorder
+                        : const Color(0xFFE2E8F0),
                     width: 1,
                   ),
                 ),
               ),
-              child: SafeArea(
-                child: chatContent,
-              ),
+              child: SafeArea(child: chatContent),
             ),
           ),
         ),
@@ -388,9 +478,7 @@ class _ChatScreenState extends State<ChatScreen> {
       appBar: appBar,
       body: Container(
         color: bodyBg,
-        child: SafeArea(
-          child: chatContent,
-        ),
+        child: SafeArea(child: chatContent),
       ),
     );
   }
@@ -402,9 +490,15 @@ class _ChatScreenState extends State<ChatScreen> {
     final numVal = int.tryParse(clean);
     if (numVal != null) {
       if (numVal > 1000000000000) {
-        return DateTime.fromMillisecondsSinceEpoch(numVal, isUtc: true).toLocal();
+        return DateTime.fromMillisecondsSinceEpoch(
+          numVal,
+          isUtc: true,
+        ).toLocal();
       } else if (numVal > 1000000000) {
-        return DateTime.fromMillisecondsSinceEpoch(numVal * 1000, isUtc: true).toLocal();
+        return DateTime.fromMillisecondsSinceEpoch(
+          numVal * 1000,
+          isUtc: true,
+        ).toLocal();
       }
     }
 
@@ -412,7 +506,8 @@ class _ChatScreenState extends State<ChatScreen> {
       if (clean.endsWith('Z') || clean.endsWith('z') || clean.contains('+')) {
         return DateTime.parse(clean).toLocal();
       }
-      if (clean.contains('T') && clean.substring(clean.indexOf('T')).contains('-')) {
+      if (clean.contains('T') &&
+          clean.substring(clean.indexOf('T')).contains('-')) {
         return DateTime.parse(clean).toLocal();
       }
       if (clean.contains('T')) {
@@ -485,7 +580,9 @@ class _DateChip extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            color: isDark ? AppColors.darkTextSecondary : const Color(0xFF475569),
+            color: isDark
+                ? AppColors.darkTextSecondary
+                : const Color(0xFF475569),
             fontSize: 11,
             fontWeight: FontWeight.w600,
             letterSpacing: 0.5,

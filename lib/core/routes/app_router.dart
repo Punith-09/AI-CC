@@ -45,11 +45,12 @@ import '../../features/post/presentation/pages/post_screen.dart';
 import '../../features/post/presentation/pages/upload_photo_screen.dart';
 import '../../features/post/presentation/pages/upload_video_screen.dart';
 import '../../features/explore/presentation/pages/explore_profile_screen.dart';
-import '../../features/subscription/presentation/pages/subscription_screen.dart';
 import '../../features/stories/presentation/pages/story_upload_screen.dart';
 import '../../features/home/data/repository/home_repository.dart';
 import '../../features/live_stats/presentation/pages/live_stats_screen.dart';
 import '../../features/live_stats/presentation/pages/stat_users_list_screen.dart';
+import '../../features/safety/presentation/pages/blocked_users_screen.dart';
+import '../../features/safety/presentation/pages/terms_screen.dart';
 import '../../features/messages/data/repository/messages_repository.dart';
 import '../../core/di/injection_container.dart';
 
@@ -70,10 +71,12 @@ final GoRouter appRouter = GoRouter(
         location.startsWith('/reset') ||
         location.startsWith('/delete') ||
         location == AppRoutes.phoneLogin ||
-        location == AppRoutes.linkPhone;
+        location == AppRoutes.linkPhone ||
+        location == AppRoutes.terms;
 
     // Redirect logged-in users away from auth screens.
-    if (isLoggedIn && (location == AppRoutes.welcome || location == AppRoutes.login)) {
+    if (isLoggedIn &&
+        (location == AppRoutes.welcome || location == AppRoutes.login)) {
       return AppRoutes.home;
     }
 
@@ -86,23 +89,29 @@ final GoRouter appRouter = GoRouter(
   },
 
   routes: [
-
     GoRoute(path: AppRoutes.welcome, builder: (_, __) => const WelcomeScreen()),
-    GoRoute(path: AppRoutes.welcome  , builder: (_, __) => const WelcomeScreen()),
+    GoRoute(path: AppRoutes.welcome, builder: (_, __) => const WelcomeScreen()),
 
     GoRoute(path: AppRoutes.login, builder: (_, __) => const LoginScreen()),
     GoRoute(
+      path: AppRoutes.blockedUsers,
+      builder: (_, __) => const BlockedUsersScreen(),
+    ),
+    GoRoute(path: AppRoutes.terms, builder: (_, __) => const TermsScreen()),
+    GoRoute(
       path: AppRoutes.signup,
       builder: (context, state) {
-        final mobile = state.uri.queryParameters['mobile'] ??
-            (state.extra as String?);
+        final mobile =
+            state.uri.queryParameters['mobile'] ?? (state.extra as String?);
         return SignupScreen(initialMobile: mobile);
       },
     ),
     GoRoute(
       path: AppRoutes.forgotPassword,
       builder: (context, state) {
-        final token = state.uri.queryParameters['token'] ?? state.uri.queryParameters['otp'];
+        final token =
+            state.uri.queryParameters['token'] ??
+            state.uri.queryParameters['otp'];
         final email = state.uri.queryParameters['email'];
         return ForgotPasswordScreen(token: token, initialEmail: email);
       },
@@ -243,7 +252,8 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: AppRoutes.exploreProfile,
       builder: (context, state) {
-        final userId = (state.extra as String?) ??
+        final userId =
+            (state.extra as String?) ??
             state.uri.queryParameters['userId'] ??
             state.uri.queryParameters['profile_id'] ??
             '';
@@ -258,13 +268,11 @@ final GoRouter appRouter = GoRouter(
       path: AppRoutes.watchVideo,
       builder: (context, state) {
         final extra = state.extra;
-        final autoFocus = state.uri.queryParameters['focusComment'] == 'true' ||
+        final autoFocus =
+            state.uri.queryParameters['focusComment'] == 'true' ||
             (extra is Map && extra['autoFocusComment'] == true);
         if (extra is FeedPostModel) {
-          return WatchMediaScreen(
-            post: extra,
-            autoFocusComment: autoFocus,
-          );
+          return WatchMediaScreen(post: extra, autoFocusComment: autoFocus);
         }
         if (extra is Map && extra['post'] is FeedPostModel) {
           return WatchMediaScreen(
@@ -276,7 +284,8 @@ final GoRouter appRouter = GoRouter(
         if (extra is String && extra.isNotEmpty) {
           return _PostLoaderScreen(postId: extra);
         }
-        final queryId = state.uri.queryParameters['id'] ??
+        final queryId =
+            state.uri.queryParameters['id'] ??
             state.uri.queryParameters['postId'] ??
             state.uri.queryParameters['post_id'] ??
             state.uri.queryParameters['videoId'] ??
@@ -312,7 +321,8 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) {
         final extra = state.extra as Map<String, dynamic>? ?? {};
         final title = extra['title'] as String? ?? 'Users';
-        final filterType = extra['filterType'] as StatFilterType? ?? StatFilterType.all;
+        final filterType =
+            extra['filterType'] as StatFilterType? ?? StatFilterType.all;
         final filterValue = extra['filterValue'] as String? ?? '';
         final expectedCount = extra['expectedCount'] as int?;
         return StatUsersListScreen(
@@ -341,7 +351,10 @@ final GoRouter appRouter = GoRouter(
         // -----------------------------------------------------
         // VIDEOS
         // -----------------------------------------------------
-        GoRoute(path: AppRoutes.videos, builder: (_, __) => const VideosScreen()),
+        GoRoute(
+          path: AppRoutes.videos,
+          builder: (_, __) => const VideosScreen(),
+        ),
 
         // -----------------------------------------------------
         // EXPLORE
@@ -426,14 +439,6 @@ final GoRouter appRouter = GoRouter(
         GoRoute(
           path: AppRoutes.artistProfile,
           builder: (_, __) => const ArtistProfileScreen(),
-        ),
-
-        // -----------------------------------------------------
-        // SUBSCRIPTION
-        // -----------------------------------------------------
-        GoRoute(
-          path: AppRoutes.subscription,
-          builder: (context, state) => const SubscriptionScreen(),
         ),
 
         // -----------------------------------------------------
@@ -600,9 +605,7 @@ class _PostLoaderScreenState extends State<_PostLoaderScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            CircularProgressIndicator(
-              color: const Color(0xFF4AD0FB),
-            ),
+            CircularProgressIndicator(color: const Color(0xFF4AD0FB)),
             const SizedBox(height: 16),
             Text(
               'Loading post...',
@@ -642,8 +645,9 @@ class _ChatOpenScreenState extends State<_ChatOpenScreen> {
         _fail();
         return;
       }
-      final chat =
-          await sl<MessagesRepository>().startChat(widget.participantId);
+      final chat = await sl<MessagesRepository>().startChat(
+        widget.participantId,
+      );
       if (!mounted) return;
       context.go(AppRoutes.chat, extra: chat);
     } catch (_) {

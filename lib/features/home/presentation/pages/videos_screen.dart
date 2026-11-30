@@ -20,6 +20,8 @@ import '../../data/repository/home_repository.dart';
 import '../providers/home_feed_provider.dart';
 import '../widgets/comments_bottom_sheet.dart';
 import '../widgets/reels_video_controller_manager.dart';
+import '../../../safety/data/models/safety_models.dart';
+import '../../../safety/presentation/widgets/safety_actions.dart';
 
 class VideosScreen extends StatefulWidget {
   const VideosScreen({super.key});
@@ -77,7 +79,8 @@ class _VideosScreenState extends State<VideosScreen> {
 
     // Keep preloading sliding window updated when page or post list changes (deferred to post-frame)
     if (videoPosts.isNotEmpty &&
-        (_lastLoadedPage != _currentPage || _lastPostsCount != videoPosts.length)) {
+        (_lastLoadedPage != _currentPage ||
+            _lastPostsCount != videoPosts.length)) {
       _lastLoadedPage = _currentPage;
       _lastPostsCount = videoPosts.length;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -126,17 +129,17 @@ class _VideosScreenState extends State<VideosScreen> {
                 Text(
                   errorMessage,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Colors.white70,
-                    fontSize: 13,
-                  ),
+                  style: const TextStyle(color: Colors.white70, fontSize: 13),
                 ),
                 const SizedBox(height: 20),
                 ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 12,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
                     ),
@@ -174,17 +177,17 @@ class _VideosScreenState extends State<VideosScreen> {
               const SizedBox(height: 8),
               const Text(
                 'Be the first to share an audition or reel video!',
-                style: TextStyle(
-                  color: Colors.white70,
-                  fontSize: 13,
-                ),
+                style: TextStyle(color: Colors.white70, fontSize: 13),
               ),
               const SizedBox(height: 20),
               ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 12,
+                  ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -320,7 +323,8 @@ class _ReelVideoItemState extends State<_ReelVideoItem> {
   void didUpdateWidget(covariant _ReelVideoItem oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    if (oldWidget.index != widget.index || oldWidget.post.id != widget.post.id) {
+    if (oldWidget.index != widget.index ||
+        oldWidget.post.id != widget.post.id) {
       _controller?.removeListener(_onControllerUpdate);
       _syncWithManager();
     } else {
@@ -433,7 +437,9 @@ class _ReelVideoItemState extends State<_ReelVideoItem> {
     final value = _controller!.value;
 
     if (value.hasError && !_hasError) {
-      debugPrint('[REELS_ITEM] Controller error on index ${widget.index}: ${value.errorDescription}');
+      debugPrint(
+        '[REELS_ITEM] Controller error on index ${widget.index}: ${value.errorDescription}',
+      );
       if (widget.isCurrent) {
         setState(() {
           _hasError = true;
@@ -505,6 +511,14 @@ class _ReelVideoItemState extends State<_ReelVideoItem> {
   }
 
   void _showMoreOptions() {
+    final creatorId = widget.post.creatorId ?? '';
+    final currentUserId = LocalStorage.instance.getUserId();
+    final currentUserName = LocalStorage.instance.getUserName();
+    final isOwner =
+        (creatorId.isNotEmpty && creatorId == currentUserId) ||
+        (currentUserName != null &&
+            widget.post.creatorName.trim().toLowerCase() ==
+                currentUserName.trim().toLowerCase());
     showModalBottomSheet(
       context: context,
       backgroundColor: const Color(0xFF1E1E1E),
@@ -528,31 +542,49 @@ class _ReelVideoItemState extends State<_ReelVideoItem> {
               const SizedBox(height: 12),
               ListTile(
                 leading: const Icon(Icons.copy_rounded, color: Colors.white),
-                title: const Text('Copy Link', style: TextStyle(color: Colors.white)),
+                title: const Text(
+                  'Copy Link',
+                  style: TextStyle(color: Colors.white),
+                ),
                 onTap: () async {
                   final messenger = ScaffoldMessenger.maybeOf(context);
                   Navigator.pop(bottomSheetContext);
-                  final link =
-                      await DeepLinkService.instance.createPostShareLink(widget.post);
+                  final link = await DeepLinkService.instance
+                      .createPostShareLink(widget.post);
                   await Clipboard.setData(ClipboardData(text: link));
                   messenger?.showSnackBar(
-                    const SnackBar(content: Text('Video link copied to clipboard')),
+                    const SnackBar(
+                      content: Text('Video link copied to clipboard'),
+                    ),
                   );
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.person_outline_rounded, color: Colors.white),
-                title: const Text('View Profile', style: TextStyle(color: Colors.white)),
+                leading: const Icon(
+                  Icons.person_outline_rounded,
+                  color: Colors.white,
+                ),
+                title: const Text(
+                  'View Profile',
+                  style: TextStyle(color: Colors.white),
+                ),
                 onTap: () {
                   Navigator.pop(bottomSheetContext);
-                  if (widget.post.creatorId != null && widget.post.creatorId!.isNotEmpty) {
-                    context.push(AppRoutes.exploreProfile, extra: widget.post.creatorId);
+                  if (widget.post.creatorId != null &&
+                      widget.post.creatorId!.isNotEmpty) {
+                    context.push(
+                      AppRoutes.exploreProfile,
+                      extra: widget.post.creatorId,
+                    );
                   }
                 },
               ),
               ListTile(
                 leading: const Icon(Icons.share_outlined, color: Colors.white),
-                title: const Text('Share', style: TextStyle(color: Colors.white)),
+                title: const Text(
+                  'Share',
+                  style: TextStyle(color: Colors.white),
+                ),
                 onTap: () {
                   Navigator.pop(bottomSheetContext);
                   DeepLinkService.instance.sharePost(
@@ -562,13 +594,54 @@ class _ReelVideoItemState extends State<_ReelVideoItem> {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.download_rounded, color: Colors.white),
-                title: const Text('Download', style: TextStyle(color: Colors.white)),
+                leading: const Icon(
+                  Icons.download_rounded,
+                  color: Colors.white,
+                ),
+                title: const Text(
+                  'Download',
+                  style: TextStyle(color: Colors.white),
+                ),
                 onTap: () {
                   Navigator.pop(bottomSheetContext);
                   MediaDownloader.downloadPostMedia(context, widget.post);
                 },
               ),
+              if (!isOwner && widget.post.id.isNotEmpty)
+                ListTile(
+                  leading: const Icon(Icons.flag_outlined, color: Colors.white),
+                  title: const Text(
+                    'Report',
+                    style: TextStyle(color: Colors.white),
+                  ),
+                  onTap: () {
+                    Navigator.pop(bottomSheetContext);
+                    SafetyActions.report(
+                      context,
+                      targetType: ReportTargetType.post,
+                      targetId: widget.post.id,
+                    );
+                  },
+                ),
+              if (!isOwner && creatorId.isNotEmpty)
+                ListTile(
+                  leading: const Icon(
+                    Icons.block_outlined,
+                    color: Colors.white,
+                  ),
+                  title: const Text(
+                    'Block user',
+                    style: TextStyle(color: Colors.white),
+                  ),
+                  onTap: () {
+                    Navigator.pop(bottomSheetContext);
+                    SafetyActions.block(
+                      context,
+                      userId: creatorId,
+                      displayName: widget.post.creatorName,
+                    );
+                  },
+                ),
               const SizedBox(height: 12),
             ],
           ),
@@ -608,13 +681,14 @@ class _ReelVideoItemState extends State<_ReelVideoItem> {
     final navClearance = isDesktop
         ? 0.0
         : (mediaBottom >= 64.0 ? mediaBottom : (72.0 + mediaBottom));
-    final controlsBottom = isDesktop
-        ? 16.0
-        : (navClearance + 12.0);
+    final controlsBottom = isDesktop ? 16.0 : (navClearance + 12.0);
 
-    final isFollowing = context.watch<HomeFeedProvider>().isFollowing(widget.post.creatorId);
+    final isFollowing = context.watch<HomeFeedProvider>().isFollowing(
+      widget.post.creatorId,
+    );
     final myUserId = LocalStorage.instance.getUserId();
-    final isOwner = widget.post.creatorId != null &&
+    final isOwner =
+        widget.post.creatorId != null &&
         widget.post.creatorId!.isNotEmpty &&
         widget.post.creatorId == myUserId;
 
@@ -622,10 +696,7 @@ class _ReelVideoItemState extends State<_ReelVideoItem> {
       fit: StackFit.expand,
       children: [
         // 1. Video Layer & Instant Poster
-        Container(
-          color: Colors.black,
-          child: _buildVideoContent(),
-        ),
+        Container(color: Colors.black, child: _buildVideoContent()),
 
         // 2. Full-Screen Tap Recognizer for Play/Pause
         Positioned.fill(
@@ -690,7 +761,9 @@ class _ReelVideoItemState extends State<_ReelVideoItem> {
             children: [
               // Mute / Unmute
               _ReelActionButton(
-                icon: widget.isMuted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
+                icon: widget.isMuted
+                    ? Icons.volume_off_rounded
+                    : Icons.volume_up_rounded,
                 iconColor: Colors.white,
                 onTap: widget.onToggleMute,
               ),
@@ -698,8 +771,12 @@ class _ReelVideoItemState extends State<_ReelVideoItem> {
 
               // Like
               _ReelActionButton(
-                icon: widget.post.liked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                iconColor: widget.post.liked ? AppColors.favorite : Colors.white,
+                icon: widget.post.liked
+                    ? Icons.favorite_rounded
+                    : Icons.favorite_border_rounded,
+                iconColor: widget.post.liked
+                    ? AppColors.favorite
+                    : Colors.white,
                 label: '${widget.post.likesCount}',
                 onTap: () {
                   context.read<HomeFeedProvider>().toggleLike(widget.post.id);
@@ -725,7 +802,8 @@ class _ReelVideoItemState extends State<_ReelVideoItem> {
                       isScrollControlled: true,
                       backgroundColor: Colors.transparent,
                       barrierColor: Colors.black.withValues(alpha: 0.65),
-                      builder: (context) => CommentsBottomSheet(post: widget.post),
+                      builder: (context) =>
+                          CommentsBottomSheet(post: widget.post),
                     );
                   }
                 },
@@ -780,8 +858,12 @@ class _ReelVideoItemState extends State<_ReelVideoItem> {
                 children: [
                   GestureDetector(
                     onTap: () {
-                      if (widget.post.creatorId != null && widget.post.creatorId!.isNotEmpty) {
-                        context.push(AppRoutes.exploreProfile, extra: widget.post.creatorId);
+                      if (widget.post.creatorId != null &&
+                          widget.post.creatorId!.isNotEmpty) {
+                        context.push(
+                          AppRoutes.exploreProfile,
+                          extra: widget.post.creatorId,
+                        );
                       }
                     },
                     child: Container(
@@ -800,8 +882,12 @@ class _ReelVideoItemState extends State<_ReelVideoItem> {
                   Flexible(
                     child: GestureDetector(
                       onTap: () {
-                        if (widget.post.creatorId != null && widget.post.creatorId!.isNotEmpty) {
-                          context.push(AppRoutes.exploreProfile, extra: widget.post.creatorId);
+                        if (widget.post.creatorId != null &&
+                            widget.post.creatorId!.isNotEmpty) {
+                          context.push(
+                            AppRoutes.exploreProfile,
+                            extra: widget.post.creatorId,
+                          );
                         }
                       },
                       child: Text(
@@ -819,14 +905,21 @@ class _ReelVideoItemState extends State<_ReelVideoItem> {
                       ),
                     ),
                   ),
-                  if (!isOwner && widget.post.creatorId != null && widget.post.creatorId!.isNotEmpty) ...[
+                  if (!isOwner &&
+                      widget.post.creatorId != null &&
+                      widget.post.creatorId!.isNotEmpty) ...[
                     const SizedBox(width: 10),
                     GestureDetector(
                       onTap: () {
-                        context.read<HomeFeedProvider>().toggleFollowUser(widget.post.creatorId!);
+                        context.read<HomeFeedProvider>().toggleFollowUser(
+                          widget.post.creatorId!,
+                        );
                       },
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(color: Colors.white, width: 1.2),
@@ -855,9 +948,7 @@ class _ReelVideoItemState extends State<_ReelVideoItem> {
                 style: const TextStyle(
                   color: Colors.white70,
                   fontSize: 12,
-                  shadows: [
-                    Shadow(blurRadius: 3, color: Colors.black87),
-                  ],
+                  shadows: [Shadow(blurRadius: 3, color: Colors.black87)],
                 ),
               ),
 
@@ -872,9 +963,7 @@ class _ReelVideoItemState extends State<_ReelVideoItem> {
                     color: Colors.white,
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    shadows: [
-                      Shadow(blurRadius: 4, color: Colors.black87),
-                    ],
+                    shadows: [Shadow(blurRadius: 4, color: Colors.black87)],
                   ),
                 ),
               ],
@@ -889,9 +978,7 @@ class _ReelVideoItemState extends State<_ReelVideoItem> {
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 12.5,
-                    shadows: [
-                      Shadow(blurRadius: 4, color: Colors.black87),
-                    ],
+                    shadows: [Shadow(blurRadius: 4, color: Colors.black87)],
                   ),
                 ),
               ],
@@ -935,8 +1022,10 @@ class _ReelVideoItemState extends State<_ReelVideoItem> {
             child: CachedNetworkImage(
               imageUrl: thumb,
               fit: BoxFit.cover,
-              placeholder: (context, url) => const ColoredBox(color: Colors.black),
-              errorWidget: (context, url, error) => const ColoredBox(color: Colors.black),
+              placeholder: (context, url) =>
+                  const ColoredBox(color: Colors.black),
+              errorWidget: (context, url, error) =>
+                  const ColoredBox(color: Colors.black),
             ),
           )
         else
@@ -957,22 +1046,25 @@ class _ReelVideoItemState extends State<_ReelVideoItem> {
           Center(
             child: SizedBox.expand(
               child: FittedBox(
-                fit: _controller!.value.size.height >= _controller!.value.size.width
+                fit:
+                    _controller!.value.size.height >=
+                        _controller!.value.size.width
                     ? BoxFit.cover
                     : BoxFit.contain,
                 child: SizedBox(
                   width: _controller!.value.size.width,
                   height: _controller!.value.size.height,
-                  child: IgnorePointer(
-                    child: VideoPlayer(_controller!),
-                  ),
+                  child: IgnorePointer(child: VideoPlayer(_controller!)),
                 ),
               ),
             ),
           ),
 
         // 3. Centered subtle loading spinner (only if not initialized yet or buffering mid-playback)
-        if (_isLoading || (_isInitialized && _controller != null && (_isBuffering || _controller!.value.isBuffering)))
+        if (_isLoading ||
+            (_isInitialized &&
+                _controller != null &&
+                (_isBuffering || _controller!.value.isBuffering)))
           Center(
             child: Container(
               padding: const EdgeInsets.all(12),
@@ -992,8 +1084,7 @@ class _ReelVideoItemState extends State<_ReelVideoItem> {
           ),
 
         // 4. Error state overlay with Retry
-        if (_hasError)
-          _buildErrorOverlay(),
+        if (_hasError) _buildErrorOverlay(),
       ],
     );
   }
@@ -1011,11 +1102,19 @@ class _ReelVideoItemState extends State<_ReelVideoItem> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.error_outline_rounded, color: Colors.white54, size: 40),
+            const Icon(
+              Icons.error_outline_rounded,
+              color: Colors.white54,
+              size: 40,
+            ),
             const SizedBox(height: 12),
             const Text(
               'Could not load video',
-              style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600),
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+              ),
             ),
             const SizedBox(height: 6),
             const Text(
@@ -1028,7 +1127,10 @@ class _ReelVideoItemState extends State<_ReelVideoItem> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 10,
+                ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),
@@ -1075,9 +1177,7 @@ class _ReelActionButton extends StatelessWidget {
               icon,
               size: 26,
               color: iconColor,
-              shadows: const [
-                Shadow(blurRadius: 4, color: Colors.black87),
-              ],
+              shadows: const [Shadow(blurRadius: 4, color: Colors.black87)],
             ),
           ),
           if (label != null && label!.isNotEmpty) ...[
@@ -1088,9 +1188,7 @@ class _ReelActionButton extends StatelessWidget {
                 color: Colors.white,
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
-                shadows: [
-                  Shadow(blurRadius: 4, color: Colors.black87),
-                ],
+                shadows: [Shadow(blurRadius: 4, color: Colors.black87)],
               ),
             ),
           ],

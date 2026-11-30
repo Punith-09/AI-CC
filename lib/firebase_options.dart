@@ -57,18 +57,16 @@ class DefaultFirebaseOptions {
     projectId: 'casting-29490',
     storageBucket: 'casting-29490.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyBATfGPtO2hheaAhDLyA7dWJtavL7-ABlU',
-    appId: '1:352475496558:ios:a9bde3b3f4aee214f8e67f',
+    appId: '1:352475496558:ios:09be26e6a1e433c3f8e67f',
     messagingSenderId: '352475496558',
     projectId: 'casting-29490',
     storageBucket: 'casting-29490.firebasestorage.app',
-    androidClientId: '352475496558-f2rllir8dla499vv4d51f42tj3tdi329.apps.googleusercontent.com',
-    iosClientId: '352475496558-4i2inrr0lepc3tvnej1r7rir833k7jns.apps.googleusercontent.com',
-    iosBundleId: 'com.example.aicc',
+    androidClientId: '352475496558-24kfta9agoeb6a2kuk7mtu1uqbok167t.apps.googleusercontent.com',
+    iosClientId: '352475496558-ejfb4evi44a9fg0ipap8a38470tfpk12.apps.googleusercontent.com',
+    iosBundleId: 'com.teensss.treeko',
   );
-
   static const FirebaseOptions macos = FirebaseOptions(
     apiKey: 'AIzaSyBATfGPtO2hheaAhDLyA7dWJtavL7-ABlU',
     appId: '1:352475496558:ios:a9bde3b3f4aee214f8e67f',

@@ -17,6 +17,8 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
+import '../../../safety/data/models/safety_models.dart';
+import '../../../safety/presentation/widgets/safety_actions.dart';
 
 class ExploreProfileScreen extends StatefulWidget {
   final String userId;
@@ -47,29 +49,56 @@ class _ExploreProfileScreenState extends State<ExploreProfileScreen> {
       currentUserEmail = LocalStorage.instance.getUserEmail();
     } catch (_) {}
 
-    if (widget.userId.isNotEmpty && currentUserId != null && currentUserId.isNotEmpty) {
+    if (widget.userId.isNotEmpty &&
+        currentUserId != null &&
+        currentUserId.isNotEmpty) {
       if (widget.userId == currentUserId) return true;
     }
-    if (profile != null && profile.id.isNotEmpty && currentUserId != null && currentUserId.isNotEmpty) {
+    if (profile != null &&
+        profile.id.isNotEmpty &&
+        currentUserId != null &&
+        currentUserId.isNotEmpty) {
       if (profile.id == currentUserId) return true;
     }
 
-    if (profile != null && profile.name.isNotEmpty && currentUserName != null && currentUserName.isNotEmpty) {
-      if (profile.name.trim().toLowerCase() == currentUserName.trim().toLowerCase()) return true;
+    if (profile != null &&
+        profile.name.isNotEmpty &&
+        currentUserName != null &&
+        currentUserName.isNotEmpty) {
+      if (profile.name.trim().toLowerCase() ==
+          currentUserName.trim().toLowerCase())
+        return true;
     }
 
-    if (profile != null && profile.name.isNotEmpty && currentUserEmail != null && currentUserEmail.isNotEmpty) {
-      final emailPrefix = currentUserEmail.split('@').first.trim().toLowerCase();
+    if (profile != null &&
+        profile.name.isNotEmpty &&
+        currentUserEmail != null &&
+        currentUserEmail.isNotEmpty) {
+      final emailPrefix = currentUserEmail
+          .split('@')
+          .first
+          .trim()
+          .toLowerCase();
       if (profile.name.trim().toLowerCase() == emailPrefix) return true;
     }
 
     try {
       final myProfile = context.read<ProfileProvider>().currentProfile;
       if (myProfile != null) {
-        if (widget.userId.isNotEmpty && myProfile.id.isNotEmpty && widget.userId == myProfile.id) return true;
-        if (profile != null && profile.id.isNotEmpty && myProfile.id.isNotEmpty && profile.id == myProfile.id) return true;
-        if (profile != null && profile.name.isNotEmpty && myProfile.name.isNotEmpty &&
-            profile.name.trim().toLowerCase() == myProfile.name.trim().toLowerCase()) {
+        if (widget.userId.isNotEmpty &&
+            myProfile.id.isNotEmpty &&
+            widget.userId == myProfile.id)
+          return true;
+        if (profile != null &&
+            profile.id.isNotEmpty &&
+            myProfile.id.isNotEmpty &&
+            profile.id == myProfile.id)
+          return true;
+        if (profile != null &&
+            profile.name.isNotEmpty &&
+            myProfile.name.isNotEmpty &&
+            profile.name.trim().toLowerCase() ==
+                myProfile.name.trim().toLowerCase()) {
           return true;
         }
       }
@@ -123,9 +152,7 @@ class _ExploreProfileScreenState extends State<ExploreProfileScreen> {
           builder: (context, provider, _) {
             if (provider.isLoading) {
               return const Center(
-                child: CircularProgressIndicator(
-                  color: AppColors.primary,
-                ),
+                child: CircularProgressIndicator(color: AppColors.primary),
               );
             }
 
@@ -157,9 +184,7 @@ class _ExploreProfileScreenState extends State<ExploreProfileScreen> {
                             .fetchUserProfile(widget.userId),
                         child: const Text(
                           'Retry',
-                          style: TextStyle(
-                            color: AppColors.primary,
-                          ),
+                          style: TextStyle(color: AppColors.primary),
                         ),
                       ),
                     ],
@@ -180,12 +205,14 @@ class _ExploreProfileScreenState extends State<ExploreProfileScreen> {
             final projectsCount = (profile != null && profile.projects > 0)
                 ? '${profile.projects}'
                 : '${mediaList.length}';
-            final followersCount = (profile != null && profile.followers.isNotEmpty)
+            final followersCount =
+                (profile != null && profile.followers.isNotEmpty)
                 ? profile.followers
                 : '0';
             final awardsCount = '${profile?.awards ?? 0}';
 
-            final experience = (profile != null && profile.experience.isNotEmpty)
+            final experience =
+                (profile != null && profile.experience.isNotEmpty)
                 ? profile.experience
                 : '3-4 Years';
             final languages = (profile != null && profile.languages.isNotEmpty)
@@ -201,38 +228,63 @@ class _ExploreProfileScreenState extends State<ExploreProfileScreen> {
                     horizontal: 16,
                     vertical: 8,
                   ),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: GestureDetector(
-                      onTap: () => context.pop(),
-                      child: Container(
-                        width: 38,
-                        height: 38,
-                        decoration: BoxDecoration(
-                          color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
-                          shape: BoxShape.circle,
-                          border: Border.all(
+                  child: Row(
+                    children: [
+                      GestureDetector(
+                        onTap: () => context.pop(),
+                        child: Container(
+                          width: 38,
+                          height: 38,
+                          decoration: BoxDecoration(
                             color: isDark
-                                ? const Color(0xFF2C2C2E)
-                                : const Color(0xFFE5E7EB),
+                                ? const Color(0xFF1C1C1E)
+                                : Colors.white,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: isDark
+                                  ? const Color(0xFF2C2C2E)
+                                  : const Color(0xFFE5E7EB),
+                            ),
+                            boxShadow: isDark
+                                ? null
+                                : [
+                                    BoxShadow(
+                                      color: Colors.black.withValues(
+                                        alpha: 0.04,
+                                      ),
+                                      blurRadius: 6,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                  ],
                           ),
-                          boxShadow: isDark
-                              ? null
-                              : [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.04),
-                                    blurRadius: 6,
-                                    offset: const Offset(0, 2),
-                                  ),
-                                ],
-                        ),
-                        child: Icon(
-                          Icons.arrow_back_ios_new_rounded,
-                          size: 16,
-                          color: isDark ? Colors.white : const Color(0xFF111827),
+                          child: Icon(
+                            Icons.arrow_back_ios_new_rounded,
+                            size: 16,
+                            color: isDark
+                                ? Colors.white
+                                : const Color(0xFF111827),
+                          ),
                         ),
                       ),
-                    ),
+                      const Spacer(),
+                      if (!_isCurrentUser(profile))
+                        IconButton(
+                          tooltip: 'Profile options',
+                          icon: Icon(
+                            Icons.more_vert,
+                            color: isDark
+                                ? Colors.white
+                                : const Color(0xFF111827),
+                          ),
+                          onPressed: () => SafetyActions.showUserMenu(
+                            context,
+                            targetType: ReportTargetType.profile,
+                            targetId: widget.userId,
+                            userId: widget.userId,
+                            displayName: fullName,
+                          ),
+                        ),
+                    ],
                   ),
                 ),
 
@@ -261,7 +313,9 @@ class _ExploreProfileScreenState extends State<ExploreProfileScreen> {
                           style: GoogleFonts.poppins(
                             fontSize: 22,
                             fontWeight: FontWeight.w700,
-                            color: isDark ? Colors.white : const Color(0xFF111827),
+                            color: isDark
+                                ? Colors.white
+                                : const Color(0xFF111827),
                           ),
                         ),
 
@@ -431,9 +485,7 @@ class _ExploreProfileScreenState extends State<ExploreProfileScreen> {
       builder: (context, provider, _) {
         if (provider.isLoading) {
           return const Center(
-            child: CircularProgressIndicator(
-              color: AppColors.primary,
-            ),
+            child: CircularProgressIndicator(color: AppColors.primary),
           );
         }
 
@@ -465,9 +517,7 @@ class _ExploreProfileScreenState extends State<ExploreProfileScreen> {
                         .fetchUserProfile(widget.userId),
                     child: const Text(
                       'Retry',
-                      style: TextStyle(
-                        color: AppColors.primary,
-                      ),
+                      style: TextStyle(color: AppColors.primary),
                     ),
                   ),
                 ],
@@ -519,12 +569,19 @@ class _ExploreProfileScreenState extends State<ExploreProfileScreen> {
                     },
                     borderRadius: BorderRadius.circular(10),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 9,
+                      ),
                       decoration: BoxDecoration(
-                        color: isDark ? const Color(0xFF1F2433) : const Color(0xFFF1F5F9),
+                        color: isDark
+                            ? const Color(0xFF1F2433)
+                            : const Color(0xFFF1F5F9),
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
-                          color: isDark ? const Color(0xFF262D3D) : const Color(0xFFE2E8F0),
+                          color: isDark
+                              ? const Color(0xFF262D3D)
+                              : const Color(0xFFE2E8F0),
                         ),
                       ),
                       child: Row(
@@ -533,7 +590,9 @@ class _ExploreProfileScreenState extends State<ExploreProfileScreen> {
                           Icon(
                             Icons.arrow_back_ios_new_rounded,
                             size: 14,
-                            color: isDark ? Colors.white : const Color(0xFF111827),
+                            color: isDark
+                                ? Colors.white
+                                : const Color(0xFF111827),
                           ),
                           const SizedBox(width: 8),
                           Text(
@@ -541,7 +600,9 @@ class _ExploreProfileScreenState extends State<ExploreProfileScreen> {
                             style: GoogleFonts.poppins(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
-                              color: isDark ? Colors.white : const Color(0xFF111827),
+                              color: isDark
+                                  ? Colors.white
+                                  : const Color(0xFF111827),
                             ),
                           ),
                         ],
@@ -555,17 +616,24 @@ class _ExploreProfileScreenState extends State<ExploreProfileScreen> {
               // ── Profile Desktop Card ──
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 32),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 32,
+                  vertical: 32,
+                ),
                 decoration: BoxDecoration(
                   color: isDark ? const Color(0xFF141720) : Colors.white,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: isDark ? const Color(0xFF262D3D) : const Color(0xFFE2E8F0),
+                    color: isDark
+                        ? const Color(0xFF262D3D)
+                        : const Color(0xFFE2E8F0),
                     width: 1.2,
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.05),
+                      color: Colors.black.withValues(
+                        alpha: isDark ? 0.35 : 0.05,
+                      ),
                       blurRadius: 20,
                       offset: const Offset(0, 4),
                     ),
@@ -785,8 +853,7 @@ class _CenteredAvatar extends StatelessWidget {
             ? Image.network(
                 formatted,
                 fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) =>
-                    _placeholder(),
+                errorBuilder: (context, error, stackTrace) => _placeholder(),
               )
             : _placeholder(),
       ),
@@ -908,11 +975,7 @@ class _DetailInfoCard extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            icon,
-            size: 26,
-            color: AppColors.primary,
-          ),
+          Icon(icon, size: 26, color: AppColors.primary),
           const SizedBox(height: 8),
           Text(
             value,
@@ -973,9 +1036,9 @@ class _ActionButtonsRowState extends State<_ActionButtonsRow> {
     try {
       final messenger = ScaffoldMessenger.of(context);
       final router = GoRouter.of(context);
-      final chat = await context
-          .read<MessagesProvider>()
-          .startChat(widget.userId);
+      final chat = await context.read<MessagesProvider>().startChat(
+        widget.userId,
+      );
 
       if (!mounted) return;
 
@@ -991,23 +1054,24 @@ class _ActionButtonsRowState extends State<_ActionButtonsRow> {
           participantRole: (chat.participantRole.isNotEmpty)
               ? chat.participantRole
               : (widget.profile?.roles.isNotEmpty == true
-                  ? widget.profile!.roles.first
-                  : 'Artist'),
+                    ? widget.profile!.roles.first
+                    : 'Artist'),
         );
         final chatUri = Uri(
           path: AppRoutes.chat,
           queryParameters: {
             if (enrichedChat.id.isNotEmpty) 'chatId': enrichedChat.id,
-            if (enrichedChat.participantId.isNotEmpty) 'userId': enrichedChat.participantId,
-            if (enrichedChat.participantName.isNotEmpty) 'name': enrichedChat.participantName,
-            if (enrichedChat.participantAvatar.isNotEmpty) 'avatar': enrichedChat.participantAvatar,
-            if (enrichedChat.participantRole.isNotEmpty) 'role': enrichedChat.participantRole,
+            if (enrichedChat.participantId.isNotEmpty)
+              'userId': enrichedChat.participantId,
+            if (enrichedChat.participantName.isNotEmpty)
+              'name': enrichedChat.participantName,
+            if (enrichedChat.participantAvatar.isNotEmpty)
+              'avatar': enrichedChat.participantAvatar,
+            if (enrichedChat.participantRole.isNotEmpty)
+              'role': enrichedChat.participantRole,
           },
         ).toString();
-        router.push(
-          chatUri,
-          extra: enrichedChat,
-        );
+        router.push(chatUri, extra: enrichedChat);
       } else {
         messenger.showSnackBar(
           const SnackBar(
@@ -1041,10 +1105,7 @@ class _ActionButtonsRowState extends State<_ActionButtonsRow> {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12),
                 color: widget.isDark ? const Color(0xFF1C1C1E) : Colors.white,
-                border: Border.all(
-                  color: AppColors.primary,
-                  width: 1.5,
-                ),
+                border: Border.all(color: AppColors.primary, width: 1.5),
               ),
               child: Center(
                 child: _isStartingChat
@@ -1088,8 +1149,8 @@ class _ActionButtonsRowState extends State<_ActionButtonsRow> {
                 borderRadius: BorderRadius.circular(12),
                 color: isFollowing
                     ? (widget.isDark
-                        ? const Color(0xFF2C2C2E)
-                        : const Color(0xFFE5E7EB))
+                          ? const Color(0xFF2C2C2E)
+                          : const Color(0xFFE5E7EB))
                     : AppColors.primary,
                 border: isFollowing
                     ? Border.all(
@@ -1142,28 +1203,31 @@ class _ArtistPortfolioGrid extends StatelessWidget {
     try {
       final homePosts = context.read<HomeFeedProvider>().posts;
       final match = homePosts.firstWhere(
-        (p) => (p.id.isNotEmpty && p.id == post.id) ||
-            (p.mediaUrl.isNotEmpty && (p.mediaUrl == post.mediaUrl || p.mediaUrl == item.image || p.mediaUrl == item.videoUrl)),
+        (p) =>
+            (p.id.isNotEmpty && p.id == post.id) ||
+            (p.mediaUrl.isNotEmpty &&
+                (p.mediaUrl == post.mediaUrl ||
+                    p.mediaUrl == item.image ||
+                    p.mediaUrl == item.videoUrl)),
       );
-      post = post.copyWith(
-        liked: match.liked,
-        likesCount: match.likesCount,
-      );
+      post = post.copyWith(liked: match.liked, likesCount: match.likesCount);
     } catch (_) {}
 
     final enrichedPost = post.copyWith(
       creatorId: (post.creatorId != null && post.creatorId!.isNotEmpty)
           ? post.creatorId
           : (profile?.id.isNotEmpty == true
-              ? profile!.id
-              : (userId.isNotEmpty ? userId : null)),
+                ? profile!.id
+                : (userId.isNotEmpty ? userId : null)),
       creatorName: post.creatorName.isNotEmpty && post.creatorName != 'Creator'
           ? post.creatorName
           : (profile?.name.isNotEmpty == true ? profile!.name : 'Creator'),
       creatorPic: (post.creatorPic != null && post.creatorPic!.isNotEmpty)
           ? post.creatorPic
           : profile?.profileImage,
-      creatorCategory: post.creatorCategory ?? (profile?.roles.isNotEmpty == true ? profile!.roles.first : 'Artist'),
+      creatorCategory:
+          post.creatorCategory ??
+          (profile?.roles.isNotEmpty == true ? profile!.roles.first : 'Artist'),
     );
     context.push(AppRoutes.watchVideo, extra: enrichedPost);
   }
@@ -1300,8 +1364,7 @@ class _PortfolioItemCard extends StatelessWidget {
               Image.network(
                 formatted,
                 fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) =>
-                    _emptyThumbnail(),
+                errorBuilder: (context, error, stackTrace) => _emptyThumbnail(),
               )
             else
               _emptyThumbnail(),

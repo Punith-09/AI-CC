@@ -26,7 +26,6 @@ class DesktopShell extends StatelessWidget {
       case AppRoutes.auditions:
         return 1200.0;
       case AppRoutes.artistProfile:
-      case AppRoutes.subscription:
       case AppRoutes.editArtistProfile:
       case AppRoutes.exploreProfile:
         return 840.0;

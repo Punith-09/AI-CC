@@ -28,7 +28,6 @@ import 'features/apply_job/data/repository/apply_job_repository.dart';
 import 'features/apply_job/presentation/providers/apply_job_provider.dart';
 import 'features/messages/data/repository/messages_repository.dart';
 import 'features/messages/presentation/providers/messages_provider.dart';
-import 'features/subscription/presentation/providers/subscription_provider.dart';
 import 'features/stories/data/repository/stories_repository.dart';
 import 'features/stories/presentation/providers/stories_provider.dart';
 import 'features/live_stats/presentation/providers/live_stats_provider.dart';
@@ -95,16 +94,6 @@ void main() async {
         ),
         ChangeNotifierProvider(
           create: (_) => MessagesProvider(sl<MessagesRepository>()),
-        ),
-        ChangeNotifierProvider(
-          create: (_) {
-            final provider = sl<SubscriptionProvider>();
-            if (LocalStorage.instance.getToken() != null &&
-                LocalStorage.instance.getToken()!.isNotEmpty) {
-              provider.fetchSubscription(silent: true);
-            }
-            return provider;
-          },
         ),
         ChangeNotifierProvider(
           create: (_) => StoriesProvider(sl<StoriesRepository>()),

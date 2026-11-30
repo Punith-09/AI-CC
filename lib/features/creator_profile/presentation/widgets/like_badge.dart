@@ -31,7 +31,7 @@ class LikeBadge extends StatelessWidget {
       ),
 
       decoration: BoxDecoration(
-        color: Colors.black.withOpacity(.55),
+        color: Colors.black.withValues(alpha: .55),
         borderRadius: BorderRadius.circular(18),
       ),
 

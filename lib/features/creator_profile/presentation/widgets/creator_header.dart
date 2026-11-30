@@ -39,10 +39,10 @@ class CreatorHeader extends StatelessWidget {
               height: 250,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppColors.primary.withOpacity(.18),
+                color: AppColors.primary.withValues(alpha: .18),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.primary.withOpacity(.45),
+                    color: AppColors.primary.withValues(alpha: .45),
                     blurRadius: 120,
                     spreadRadius: 40,
                   ),
@@ -59,10 +59,10 @@ class CreatorHeader extends StatelessWidget {
               height: 220,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.purple.withOpacity(.15),
+                color: Colors.purple.withValues(alpha: .15),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.purple.withOpacity(.35),
+                    color: Colors.purple.withValues(alpha: .35),
                     blurRadius: 120,
                     spreadRadius: 35,
                   ),
@@ -81,7 +81,7 @@ class CreatorHeader extends StatelessWidget {
                 shape: BoxShape.circle,
                 gradient: RadialGradient(
                   colors: [
-                    Colors.white.withOpacity(.20),
+                    Colors.white.withValues(alpha: .20),
                     Colors.transparent,
                   ],
                 ),
@@ -174,10 +174,10 @@ class _CircleButton extends StatelessWidget {
         width: 46,
         height: 46,
         decoration: BoxDecoration(
-          color: Colors.black.withOpacity(.35),
+          color: Colors.black.withValues(alpha: .35),
           shape: BoxShape.circle,
           border: Border.all(
-            color: Colors.white.withOpacity(.08),
+            color: Colors.white.withValues(alpha: .08),
           ),
         ),
         child: Icon(

@@ -22,7 +22,7 @@ class StatsCard extends StatelessWidget {
               color: AppColors.greyText,
               fontSize: 15,
             ),
-          ),
+          ), 
         ],
       ),
     );
@@ -38,10 +38,10 @@ class StatsCard extends StatelessWidget {
       ),
 
       decoration: BoxDecoration(
-        color: AppColors.card.withOpacity(.55),
+        color: AppColors.card.withValues(alpha: .55),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: AppColors.border.withOpacity(.4),
+          color: AppColors.border.withValues(alpha: .4),
         ),
       ),
 

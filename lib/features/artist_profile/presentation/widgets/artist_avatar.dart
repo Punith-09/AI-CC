@@ -57,13 +57,13 @@ class ArtistAvatar extends StatelessWidget {
                     cleanUrl,
                     key: ValueKey(cleanUrl),
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => buildFallback(),
+                    errorBuilder: (_, _, _) => buildFallback(),
                   )
                 : (isAsset
                     ? Image.asset(
                         cleanUrl,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => buildFallback(),
+                        errorBuilder: (_, _, _) => buildFallback(),
                       )
                     : buildFallback()),
           ),

@@ -21,7 +21,7 @@ class SignupDropdown extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: DropdownButtonFormField<String>(
-        value: value,
+        initialValue: value,
         isExpanded: true,
         dropdownColor: const Color(0xFF123B4A),
         style: const TextStyle(

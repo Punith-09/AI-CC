@@ -8,6 +8,7 @@ import '../../../../core/routes/app_routes.dart';
 import '../../../../core/services/branch_service.dart';
 import '../providers/auth_provider.dart';
 import '../../data/models/register_request.dart';
+import '../../../safety/data/models/safety_models.dart';
 
 // ── Validation helpers ────────────────────────────────────────────────────────
 bool _isValidEmail(String email) {
@@ -16,7 +17,7 @@ bool _isValidEmail(String email) {
   if (!cleanEmail.endsWith('@gmail.com')) {
     return false;
   }
-  
+
   // Ensure the portion before @gmail.com is not empty
   final prefix = cleanEmail.substring(0, cleanEmail.length - 10);
   if (prefix.isEmpty) {
@@ -59,8 +60,7 @@ class _SignupScreenState extends State<SignupScreen> {
   @override
   void initState() {
     super.initState();
-    _mobileController =
-        TextEditingController(text: widget.initialMobile ?? '');
+    _mobileController = TextEditingController(text: widget.initialMobile ?? '');
   }
 
   @override
@@ -83,9 +83,7 @@ class _SignupScreenState extends State<SignupScreen> {
         _ageController.text.isEmpty ||
         _selectedGender == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please fill all required fields'),
-        ),
+        const SnackBar(content: Text('Please fill all required fields')),
       );
       return;
     }
@@ -95,7 +93,9 @@ class _SignupScreenState extends State<SignupScreen> {
     if (!_isValidEmail(email)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Please enter a valid Gmail address (e.g. example@gmail.com)'),
+          content: Text(
+            'Please enter a valid Gmail address (e.g. example@gmail.com)',
+          ),
         ),
       );
       return;
@@ -104,9 +104,7 @@ class _SignupScreenState extends State<SignupScreen> {
     // ── Password length validation ────────────────────────────────────────────
     if (_passwordController.text.length < 8) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Password must be at least 8 characters'),
-        ),
+        const SnackBar(content: Text('Password must be at least 8 characters')),
       );
       return;
     }
@@ -122,25 +120,24 @@ class _SignupScreenState extends State<SignupScreen> {
       } else {
         mobileError = 'Mobile number must be exactly 10 digits';
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(mobileError)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(mobileError)));
       return;
     }
 
     // ── Terms check ───────────────────────────────────────────────────────────
     if (!_agreedToTerms) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('You must agree to the Terms of Service'),
-        ),
+        const SnackBar(content: Text('You must agree to the Terms of Service')),
       );
       return;
     }
 
     // Map display label → backend value ('Guest' → 'audience', 'Artist' → 'artist')
-    final roleForBackend =
-        _selectedRole!.toLowerCase() == 'guest' ? 'audience' : _selectedRole!.toLowerCase();
+    final roleForBackend = _selectedRole!.toLowerCase() == 'guest'
+        ? 'audience'
+        : _selectedRole!.toLowerCase();
 
     final request = RegisterRequest(
       username: _usernameController.text.trim(),
@@ -150,6 +147,8 @@ class _SignupScreenState extends State<SignupScreen> {
       mobile: mobile,
       age: int.tryParse(_ageController.text.trim()) ?? 0,
       gender: _selectedGender!,
+      termsAccepted: true,
+      termsVersion: SafetyTerms.version,
     );
 
     final success = await context.read<AuthProvider>().register(request);
@@ -157,22 +156,18 @@ class _SignupScreenState extends State<SignupScreen> {
     if (!mounted) return;
 
     if (success) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Registration successful'),
-        ),
-      );
-      final navigatedToProfile =
-          await BranchService.instance.handlePendingProfileIfAny(context);
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Registration successful')));
+      final navigatedToProfile = await BranchService.instance
+          .handlePendingProfileIfAny(context);
       if (!navigatedToProfile && mounted) {
         context.go(AppRoutes.home);
       }
     } else {
       final errorMsg = context.read<AuthProvider>().errorMessage;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(errorMsg ?? 'Registration failed'),
-        ),
+        SnackBar(content: Text(errorMsg ?? 'Registration failed')),
       );
     }
   }
@@ -209,9 +204,7 @@ class _SignupScreenState extends State<SignupScreen> {
               return SingleChildScrollView(
                 physics: const ClampingScrollPhysics(),
                 child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight: constraints.maxHeight,
-                  ),
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
                   child: Center(
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 380),
@@ -358,7 +351,9 @@ class _SignupScreenState extends State<SignupScreen> {
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(4),
                                     ),
-                                    side: const BorderSide(color: AppColors.white),
+                                    side: const BorderSide(
+                                      color: AppColors.white,
+                                    ),
                                     onChanged: (val) {
                                       setState(() {
                                         _agreedToTerms = val ?? false;
@@ -368,37 +363,51 @@ class _SignupScreenState extends State<SignupScreen> {
                                 ),
                                 const SizedBox(width: 8),
                                 Expanded(
-                                  child: RichText(
-                                    text: TextSpan(
-                                      text: 'I Agree to the ',
-                                      style: GoogleFonts.sora(
-                                        color: AppColors.white,
-                                        fontSize: 12,
+                                  child: Wrap(
+                                    crossAxisAlignment:
+                                        WrapCrossAlignment.center,
+                                    children: [
+                                      Text(
+                                        'I agree to the ',
+                                        style: GoogleFonts.sora(
+                                          color: AppColors.white,
+                                          fontSize: 12,
+                                        ),
                                       ),
-                                      children: [
-                                        TextSpan(
-                                          text: 'Terms Of Service',
+                                      TextButton(
+                                        onPressed: () =>
+                                            context.push(AppRoutes.terms),
+                                        style: TextButton.styleFrom(
+                                          padding: EdgeInsets.zero,
+                                          minimumSize: Size.zero,
+                                          tapTargetSize:
+                                              MaterialTapTargetSize.shrinkWrap,
+                                        ),
+                                        child: Text(
+                                          'Terms of Use',
                                           style: GoogleFonts.sora(
                                             color: AppColors.primary,
-                                            fontWeight: FontWeight.w500,
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w600,
                                           ),
                                         ),
-                                        const TextSpan(
-                                          text: ' And ',
-                                          style: TextStyle(color: AppColors.white),
-                                        ),
-                                        TextSpan(
-                                          text: 'Privacy Policy',
-                                          style: GoogleFonts.sora(
-                                            color: AppColors.primary,
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ],
+                            ),
+                            const SizedBox(height: 8),
+                            Padding(
+                              padding: const EdgeInsets.only(left: 32),
+                              child: Text(
+                                'No harassment, hate speech, sexual content, violence, spam, or impersonation. Report inappropriate content in the app. Violations may lead to content removal or account suspension or termination.',
+                                style: GoogleFonts.inter(
+                                  color: AppColors.white.withValues(alpha: 0.7),
+                                  fontSize: 10,
+                                  height: 1.45,
+                                ),
+                              ),
                             ),
 
                             const SizedBox(height: 32),
@@ -433,9 +442,10 @@ class _SignupScreenState extends State<SignupScreen> {
                                             height: 20,
                                             child: CircularProgressIndicator(
                                               strokeWidth: 2,
-                                              valueColor: AlwaysStoppedAnimation<Color>(
-                                                AppColors.primary,
-                                              ),
+                                              valueColor:
+                                                  AlwaysStoppedAnimation<Color>(
+                                                    AppColors.primary,
+                                                  ),
                                             ),
                                           )
                                         : Text(
@@ -465,14 +475,18 @@ class _SignupScreenState extends State<SignupScreen> {
                                 }
                               },
                               child: Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 4),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 4,
+                                ),
                                 child: Text.rich(
                                   TextSpan(
                                     text: "Already have an account? ",
                                     style: GoogleFonts.inter(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w400,
-                                      color: AppColors.white.withValues(alpha: 0.75),
+                                      color: AppColors.white.withValues(
+                                        alpha: 0.75,
+                                      ),
                                     ),
                                     children: [
                                       TextSpan(
@@ -560,24 +574,15 @@ class _SignupScreenState extends State<SignupScreen> {
             : null,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(30),
-          borderSide: const BorderSide(
-            color: AppColors.hint,
-            width: 1.2,
-          ),
+          borderSide: const BorderSide(color: AppColors.hint, width: 1.2),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(30),
-          borderSide: const BorderSide(
-            color: AppColors.hint,
-            width: 1.2,
-          ),
+          borderSide: const BorderSide(color: AppColors.hint, width: 1.2),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(30),
-          borderSide: const BorderSide(
-            color: AppColors.primary,
-            width: 1.4,
-          ),
+          borderSide: const BorderSide(color: AppColors.primary, width: 1.4),
         ),
       ),
     );

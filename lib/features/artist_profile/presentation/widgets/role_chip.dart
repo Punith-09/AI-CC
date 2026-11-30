@@ -18,11 +18,11 @@ class RoleChip extends StatelessWidget {
         vertical: 8,
       ),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.85),
+        color: color.withValues(alpha: 0.85),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: color.withOpacity(.35),
+            color: color.withValues(alpha: .35),
             blurRadius: 12,
             spreadRadius: 1,
             offset: const Offset(0, 2),

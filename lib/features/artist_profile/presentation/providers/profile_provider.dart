@@ -1,13 +1,10 @@
 import 'package:flutter/foundation.dart';
-import 'package:aicc/core/api/api_endpoints.dart';
 import 'package:aicc/core/di/injection_container.dart';
-import 'package:aicc/core/network/dio_client.dart';
 import 'package:aicc/core/storage/local_storage.dart';
 import 'package:aicc/features/artist_profile/data/models/artist_model.dart';
 import 'package:aicc/features/artist_profile/data/models/portfolio_model.dart';
 import 'package:aicc/features/artist_profile/data/models/profile_completion_model.dart';
 import 'package:aicc/features/artist_profile/data/repository/profile_repository.dart';
-import 'package:aicc/features/subscription/presentation/providers/subscription_provider.dart';
 import 'package:aicc/features/home/presentation/providers/home_feed_provider.dart';
 
 class ProfileProvider with ChangeNotifier {
@@ -85,54 +82,11 @@ class ProfileProvider with ChangeNotifier {
   ArtistModel? _viewedProfile;
   ArtistModel? get viewedProfile => _viewedProfile;
 
-  String? _myActivePlan;
-  String? get myActivePlan => _myActivePlan ?? _currentProfile?.plan;
-
   List<PortfolioModel> _viewedMedia = [];
   List<PortfolioModel> get viewedMedia => _viewedMedia;
 
   List<PortfolioModel> _myMedia = [];
   List<PortfolioModel> get myMedia => _myMedia;
-
-  void setActivePlan(String? plan) {
-    _myActivePlan = plan;
-    if (_currentProfile != null && plan != null) {
-      _currentProfile = _currentProfile!.copyWith(
-        plan: plan,
-        isVerified: true,
-      );
-    }
-    if (plan != null && sl.isRegistered<SubscriptionProvider>()) {
-      sl<SubscriptionProvider>().setActivePlan(plan);
-    }
-    notifyListeners();
-  }
-
-  Future<String?> _fetchMySubscriptionPlan() async {
-    try {
-      if (sl.isRegistered<DioClient>()) {
-        final dio = sl<DioClient>();
-        final response = await dio.get(ApiEndpoints.subscriptionsMe);
-        if (response.statusCode == 200 && response.data != null) {
-          final data = response.data is Map ? response.data as Map : null;
-          final subMap = data?['subscription'];
-          final plan = data?['plan'] ??
-              data?['currentPlan'] ??
-              data?['activePlan'] ??
-              (subMap is Map ? subMap['plan'] : null);
-          if (sl.isRegistered<SubscriptionProvider>()) {
-            sl<SubscriptionProvider>().fetchSubscription(silent: true);
-          }
-          if (plan != null &&
-              plan.toString().trim().isNotEmpty &&
-              plan.toString().trim().toLowerCase() != 'free') {
-            return plan.toString().trim().toLowerCase();
-          }
-        }
-      }
-    } catch (_) {}
-    return null;
-  }
 
   Future<void> fetchMyProfile({bool silent = false}) async {
     if (!silent) {
@@ -142,24 +96,7 @@ class ProfileProvider with ChangeNotifier {
     }
 
     try {
-      final results = await Future.wait([
-        _repository.getProfileMe(),
-        _fetchMySubscriptionPlan(),
-      ]);
-
-      _currentProfile = results[0] as ArtistModel;
-      final fetchedPlan = results[1] as String?;
-
-      if (fetchedPlan != null && fetchedPlan.isNotEmpty) {
-        _myActivePlan = fetchedPlan;
-        _currentProfile = _currentProfile?.copyWith(
-          plan: fetchedPlan,
-          isVerified: true,
-        );
-      } else if (_currentProfile?.plan != null &&
-          _currentProfile!.plan!.isNotEmpty) {
-        _myActivePlan = _currentProfile!.plan;
-      }
+      _currentProfile = await _repository.getProfileMe();
       if (_currentProfile?.id != null && _currentProfile!.id.isNotEmpty) {
         // Load persisted follows for this specific logged-in user
         final saved = LocalStorage.instance.getFollowingUserIds(_currentProfile!.id);
@@ -693,7 +630,6 @@ class ProfileProvider with ChangeNotifier {
     _currentProfile = null;
     _completion = null;
     _viewedProfile = null;
-    _myActivePlan = null;
     _myMedia = [];
     _viewedMedia = [];
     _error = null;

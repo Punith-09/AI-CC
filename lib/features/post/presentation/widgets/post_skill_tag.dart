@@ -3,7 +3,7 @@ class PostSkillTag extends StatelessWidget {
   final String title;
   final bool selected;
 
-  const PostSkillTag({
+  const PostSkillTag({super.key, 
     required this.title,
     required this.selected,
   });

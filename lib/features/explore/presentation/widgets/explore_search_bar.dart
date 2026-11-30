@@ -32,7 +32,7 @@ class ExploreSearchBar extends StatelessWidget {
           end: Alignment.bottomRight,
         ),
         border: Border.all(
-          color: AppColors.card.withOpacity(.1),
+          color: AppColors.card.withValues(alpha: .1),
         ),
       ),
       child: TextField(

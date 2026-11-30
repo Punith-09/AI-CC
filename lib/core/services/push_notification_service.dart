@@ -1,3 +1,4 @@
+
 import 'dart:async';
 import 'dart:io';
 
@@ -5,7 +6,6 @@ import 'package:dio/dio.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import '../../features/notifications/presentation/providers/notifications_provider.dart';
@@ -16,16 +16,18 @@ import '../network/dio_client.dart';
 import '../storage/local_storage.dart';
 import 'push_notification_navigator.dart';
 import 'push_notification_payload.dart';
+import 'package:flutter/material.dart';
 
 const String kAiccNotificationChannelId = 'aicc_high_importance';
 const String kAiccNotificationChannelName = 'TreeKo notifications';
 const String kAiccNotificationChannelDesc =
     'Likes, comments, follows, messages, and audition updates';
 
-/// Top-level FCM background handler. Must be registered before [runApp].
+/// Top-level FCM background handler. Must be registered before runApp.
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   WidgetsFlutterBinding.ensureInitialized();
+
   try {
     if (Firebase.apps.isEmpty) {
       await Firebase.initializeApp(
@@ -34,9 +36,10 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     }
   } catch (_) {}
 
-  // Notification+data messages are already shown by the OS. Data-only
-  // messages need a local notification so the user still sees them.
+  // Notification messages are already shown by the OS.
+  // Data-only messages need a local notification.
   if (message.notification != null) return;
+
   await PushNotificationService.displayLocalNotification(
     PushNotificationPayload.fromRemoteMessage(message),
   );
@@ -45,18 +48,18 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 @pragma('vm:entry-point')
 void _onLocalNotificationBackgroundTap(NotificationResponse response) {
   final payload = PushNotificationPayload.tryParse(response.payload);
+
   if (payload != null) {
     PushNotificationNavigator.open(payload);
   }
 }
 
 /// Receives backend-sent FCM pushes and presents them.
-///
-/// Does not send notifications. This Flutter client has no device-token
-/// registration endpoint, so the token is obtained locally only.
 class PushNotificationService {
   PushNotificationService._();
-  static final PushNotificationService instance = PushNotificationService._();
+
+  static final PushNotificationService instance =
+      PushNotificationService._();
 
   static final FlutterLocalNotificationsPlugin _localPlugin =
       FlutterLocalNotificationsPlugin();
@@ -88,8 +91,8 @@ class PushNotificationService {
     await _requestPermissionGracefully();
     _bindForegroundListeners();
     await _handleLaunchMessages();
-    // Register token with backend on every app launch.
-    // _registerTokenWithBackend() guards against unauthenticated calls.
+
+    // Register token with backend on app launch.
     await _registerTokenWithBackend();
   }
 
@@ -104,9 +107,10 @@ class PushNotificationService {
   }
 
   Future<void> onUserSignedOut() async {
-    // 1. Deregister token from backend so no more pushes are sent after logout
+    // Deregister token from backend.
     await _clearTokenFromBackend();
-    // 2. Delete the local FCM token so it is regenerated fresh on next login
+
+    // Delete local FCM token.
     try {
       await FirebaseMessaging.instance.deleteToken();
     } catch (e) {
@@ -120,8 +124,11 @@ class PushNotificationService {
 
   Future<void> _initLocalNotifications() async {
     await _ensureLocalPlugin();
-    final android = _localPlugin.resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin>();
+
+    final android = _localPlugin
+        .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>();
+
     await android?.createNotificationChannel(
       const AndroidNotificationChannel(
         kAiccNotificationChannelId,
@@ -137,28 +144,41 @@ class PushNotificationService {
 
   static Future<void> _ensureLocalPlugin() async {
     if (_localPluginReady) return;
-    const androidInit = AndroidInitializationSettings('@drawable/ic_stat_notification');
+
+    const androidInit =
+        AndroidInitializationSettings('@drawable/ic_stat_notification');
+
     const darwinInit = DarwinInitializationSettings(
       requestAlertPermission: false,
       requestBadgePermission: false,
       requestSoundPermission: false,
     );
+
     await _localPlugin.initialize(
-      const InitializationSettings(android: androidInit, iOS: darwinInit),
+      const InitializationSettings(
+        android: androidInit,
+        iOS: darwinInit,
+      ),
       onDidReceiveNotificationResponse: (response) {
-        final payload = PushNotificationPayload.tryParse(response.payload);
+        final payload =
+            PushNotificationPayload.tryParse(response.payload);
+
         if (payload != null) {
           PushNotificationNavigator.open(payload);
         }
       },
-      onDidReceiveBackgroundNotificationResponse: _onLocalNotificationBackgroundTap,
+      onDidReceiveBackgroundNotificationResponse:
+          _onLocalNotificationBackgroundTap,
     );
+
     _localPluginReady = true;
   }
 
   Future<void> _configureIosPresentation() async {
     if (kIsWeb || !Platform.isIOS) return;
-    await FirebaseMessaging.instance.setForegroundNotificationPresentationOptions(
+
+    await FirebaseMessaging.instance
+        .setForegroundNotificationPresentationOptions(
       alert: false,
       badge: true,
       sound: true,
@@ -167,7 +187,8 @@ class PushNotificationService {
 
   Future<void> _requestPermissionGracefully() async {
     try {
-      final settings = await FirebaseMessaging.instance.requestPermission(
+      final settings =
+          await FirebaseMessaging.instance.requestPermission(
         alert: true,
         badge: true,
         sound: true,
@@ -176,11 +197,16 @@ class PushNotificationService {
         criticalAlert: false,
         provisional: false,
       );
-      debugPrint('Notification permission: ${settings.authorizationStatus}');
+
+      debugPrint(
+        'Notification permission: ${settings.authorizationStatus}',
+      );
 
       if (!kIsWeb && Platform.isAndroid) {
-        final android = _localPlugin.resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>();
+        final android = _localPlugin
+            .resolvePlatformSpecificImplementation<
+                AndroidFlutterLocalNotificationsPlugin>();
+
         await android?.requestNotificationsPermission();
       }
     } catch (e) {
@@ -193,21 +219,33 @@ class PushNotificationService {
     _onOpenedSub?.cancel();
     _tokenSub?.cancel();
 
-    _onMessageSub = FirebaseMessaging.onMessage.listen(_onForegroundMessage);
+    _onMessageSub =
+        FirebaseMessaging.onMessage.listen(_onForegroundMessage);
+
     _onOpenedSub =
         FirebaseMessaging.onMessageOpenedApp.listen(_onMessageOpened);
-    // Re-register refreshed token with the backend automatically
-    _tokenSub = FirebaseMessaging.instance.onTokenRefresh.listen((token) {
-      debugPrint('FCM token refreshed (${token.length} chars). Re-registering with backend.');
+
+    // Automatically register refreshed FCM tokens.
+    _tokenSub =
+        FirebaseMessaging.instance.onTokenRefresh.listen((token) {
+      debugPrint(
+        'FCM token refreshed (${token.length} chars). '
+        'Registering with backend.',
+      );
+
       _sendTokenToBackend(token);
     });
   }
 
   Future<void> _handleLaunchMessages() async {
     if (_handlingLaunch) return;
+
     _handlingLaunch = true;
+
     try {
-      final initial = await FirebaseMessaging.instance.getInitialMessage();
+      final initial =
+          await FirebaseMessaging.instance.getInitialMessage();
+
       if (initial != null) {
         PushNotificationNavigator.open(
           PushNotificationPayload.fromRemoteMessage(initial),
@@ -216,11 +254,15 @@ class PushNotificationService {
       }
 
       await _ensureLocalPlugin();
-      final launch = await _localPlugin.getNotificationAppLaunchDetails();
+
+      final launch =
+          await _localPlugin.getNotificationAppLaunchDetails();
+
       if (launch?.didNotificationLaunchApp == true) {
         final payload = PushNotificationPayload.tryParse(
           launch?.notificationResponse?.payload,
         );
+
         if (payload != null) {
           PushNotificationNavigator.open(payload);
         }
@@ -235,22 +277,27 @@ class PushNotificationService {
   }
 
   Future<void> _onForegroundMessage(RemoteMessage message) async {
-    final payload = PushNotificationPayload.fromRemoteMessage(message);
+    final payload =
+        PushNotificationPayload.fromRemoteMessage(message);
+
     if (!_remember(payload.dedupeKey)) return;
 
     _refreshInbox();
+
     if (!_foregroundController.isClosed) {
       _foregroundController.add(payload);
     }
-    // Android does not show FCM notification payloads while the app is in
-    // the foreground; a high-importance local notification is the heads-up.
+
+    // Show local notification on Android while app is foregrounded.
     if (!kIsWeb && Platform.isAndroid) {
       await displayLocalNotification(payload);
     }
   }
 
   Future<void> _onMessageOpened(RemoteMessage message) async {
-    final payload = PushNotificationPayload.fromRemoteMessage(message);
+    final payload =
+        PushNotificationPayload.fromRemoteMessage(message);
+
     _refreshInbox();
     PushNotificationNavigator.open(payload);
   }
@@ -265,83 +312,127 @@ class PushNotificationService {
 
   bool _remember(String key) {
     if (key.isEmpty) return true;
+
     if (_recentKeys.contains(key)) return false;
+
     _recentKeys.add(key);
+
     if (_recentKeys.length > 50) {
       _recentKeys.remove(_recentKeys.first);
     }
+
     return true;
   }
 
   /// Fetches the current FCM token and registers it with the backend.
-  /// Only runs when the user is logged in (has a JWT token).
+  /// Only runs when the user is logged in.
   Future<void> _registerTokenWithBackend() async {
     if (kIsWeb) return;
+
     if (!LocalStorage.instance.hasToken()) {
-      debugPrint('FCM token registration skipped: user not logged in.');
+      debugPrint(
+        'FCM token registration skipped: user not logged in.',
+      );
       return;
     }
+
     try {
-      if (!kIsWeb && Platform.isIOS) {
-        final apns = await FirebaseMessaging.instance.getAPNSToken();
+      // On iOS, wait until APNs token is available.
+      if (Platform.isIOS) {
+        final apns =
+            await FirebaseMessaging.instance.getAPNSToken();
+
         if (apns == null) {
-          debugPrint('APNS token not ready yet; FCM token registration will retry on refresh.');
+          debugPrint(
+            'APNs token not ready. FCM registration will retry later.',
+          );
           return;
         }
       }
-      final token = await FirebaseMessaging.instance.getToken();
-      if (token == null || token.isEmpty) {
-        debugPrint('FCM token unavailable (permission denied or unsupported platform).');
+
+      final token =
+          await FirebaseMessaging.instance.getToken();
+
+            if (token == null || token.isEmpty) {
+        debugPrint(
+          'FCM token unavailable (permission denied or unsupported platform).',
+        );
         return;
       }
-      debugPrint('FCM token acquired (${token.length} chars). Registering with backend...');
+
+      debugPrint(
+        'FCM token acquired (${token.length} chars). '
+        'Registering with backend...',
+      );
+
       await _sendTokenToBackend(token);
     } catch (e) {
       debugPrint('FCM token registration failed: $e');
     }
   }
 
-  /// POSTs the FCM device token to the backend so it can target push notifications.
+  /// Sends the FCM device token to the AWS backend.
   static Future<void> _sendTokenToBackend(String token) async {
     try {
       final client = sl<DioClient>();
-      await client.post(
+
+      final response = await client.post(
         ApiEndpoints.fcmToken,
         data: {'token': token},
       );
-      debugPrint('FCM token registered with backend successfully.');
+
+      debugPrint('FCM token registered successfully.');
+      debugPrint(
+        'FCM registration status: ${response.statusCode}',
+      );
     } on DioException catch (e) {
-      // 401 = user not logged in yet; silently ignore and retry on next login
-      if (e.response?.statusCode == 401) {
-        debugPrint('FCM token backend registration skipped: not authenticated.');
-        return;
-      }
-      debugPrint('FCM token backend registration failed: ${e.message}');
+      debugPrint('FCM registration error type: ${e.type}');
+
+      debugPrint(
+        'FCM registration HTTP status: '
+        '${e.response?.statusCode ?? "No HTTP response"}',
+      );
+
+      debugPrint(
+        'FCM registration response: '
+        '${e.response?.data ?? "No response data"}',
+      );
+
+      debugPrint('FCM registration error: ${e.message}');
     } catch (e) {
-      debugPrint('FCM token backend registration error: $e');
+      debugPrint('FCM registration unexpected error: $e');
     }
   }
 
-  /// Calls DELETE /notifications/fcm-token on the backend to deregister.
+  /// Deletes the FCM token from the backend during logout.
   static Future<void> _clearTokenFromBackend() async {
     try {
       final client = sl<DioClient>();
+
       await client.delete(ApiEndpoints.fcmToken);
+
       debugPrint('FCM token cleared from backend successfully.');
     } catch (e) {
       debugPrint('FCM token backend clear failed (non-critical): $e');
     }
   }
 
+  /// Displays a local notification.
   static Future<void> displayLocalNotification(
     PushNotificationPayload payload,
   ) async {
     try {
       await _ensureLocalPlugin();
+
       final id = payload.dedupeKey.hashCode & 0x7fffffff;
+
       await _localPlugin.show(
-        id == 0 ? DateTime.now().millisecondsSinceEpoch.remainder(100000) : id,
-        payload.actorName?.isNotEmpty == true ? payload.actorName : payload.title,
+        id == 0
+            ? DateTime.now().millisecondsSinceEpoch.remainder(100000)
+            : id,
+        payload.actorName?.isNotEmpty == true
+            ? payload.actorName
+            : payload.title,
         payload.body.isNotEmpty ? payload.body : payload.title,
         NotificationDetails(
           android: AndroidNotificationDetails(
@@ -351,7 +442,7 @@ class PushNotificationService {
             importance: Importance.high,
             priority: Priority.high,
             icon: '@drawable/ic_stat_notification',
-            color: const Color(0xFFDC8B20), // AppColors.primary
+            color: const Color(0xFFDC8B20),
             styleInformation: BigTextStyleInformation(
               payload.body.isNotEmpty ? payload.body : payload.title,
               contentTitle: payload.actorName?.isNotEmpty == true

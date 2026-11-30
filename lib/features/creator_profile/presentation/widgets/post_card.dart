@@ -37,7 +37,7 @@ class PostCard extends StatelessWidget {
 
                     colors: [
                       Colors.transparent,
-                      Colors.black.withOpacity(.45),
+                      Colors.black.withValues(alpha: .45),
                     ],
                   ),
                 ),

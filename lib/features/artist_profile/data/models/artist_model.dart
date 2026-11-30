@@ -165,10 +165,7 @@ class ArtistModel {
       ),
       isVerified: data['isVerified'] == true ||
           data['verified'] == true ||
-          json['isVerified'] == true ||
-          (data['plan'] != null &&
-              data['plan'].toString().trim().toLowerCase() != 'free' &&
-              data['plan'].toString().trim().toLowerCase() != 'none'),
+          json['isVerified'] == true,
       email: _stringValue(data['email'] ?? json['email']),
       mobile: _stringValue(
         data['mobile'] ?? data['phone'] ?? data['phoneNumber'] ?? json['mobile'],

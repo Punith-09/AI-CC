@@ -12,6 +12,8 @@ import '../../../../core/utils/media_downloader/media_downloader.dart';
 import '../../data/models/feed_post_model.dart';
 import '../../../artist_profile/data/repository/profile_repository.dart';
 import '../../../artist_profile/presentation/providers/profile_provider.dart';
+import '../../../safety/data/models/safety_models.dart';
+import '../../../safety/presentation/widgets/safety_actions.dart';
 
 /// In-memory cache for creator TRK codes (app IDs) to guarantee instant display.
 class FeedHeaderUserTrkCache {
@@ -27,10 +29,7 @@ class FeedHeaderUserTrkCache {
 class FeedHeader extends StatefulWidget {
   final FeedPostModel post;
 
-  const FeedHeader({
-    super.key,
-    required this.post,
-  });
+  const FeedHeader({super.key, required this.post});
 
   @override
   State<FeedHeader> createState() => _FeedHeaderState();
@@ -68,14 +67,18 @@ class _FeedHeaderState extends State<FeedHeader> {
         !_isFetchingTrk &&
         sl.isRegistered<ProfileRepository>()) {
       _isFetchingTrk = true;
-      sl<ProfileRepository>().getUserProfile(creatorId).then((profile) {
-        if (mounted && profile.trkCode.isNotEmpty) {
-          FeedHeaderUserTrkCache.set(creatorId, profile.trkCode);
-          setState(() {});
-        }
-      }).catchError((_) {}).whenComplete(() {
-        _isFetchingTrk = false;
-      });
+      sl<ProfileRepository>()
+          .getUserProfile(creatorId)
+          .then((profile) {
+            if (mounted && profile.trkCode.isNotEmpty) {
+              FeedHeaderUserTrkCache.set(creatorId, profile.trkCode);
+              setState(() {});
+            }
+          })
+          .catchError((_) {})
+          .whenComplete(() {
+            _isFetchingTrk = false;
+          });
     }
   }
 
@@ -89,7 +92,8 @@ class _FeedHeaderState extends State<FeedHeader> {
       currentUserName = LocalStorage.instance.getUserName();
     } catch (_) {}
 
-    final isMe = (targetUserId != null &&
+    final isMe =
+        (targetUserId != null &&
             targetUserId.isNotEmpty &&
             currentUserId != null &&
             targetUserId == currentUserId) ||
@@ -113,6 +117,16 @@ class _FeedHeaderState extends State<FeedHeader> {
     final bgColor = isDark ? const Color(0xFF1E1E1E) : Colors.white;
     final textColor = isDark ? Colors.white : AppColors.black;
     final iconColor = isDark ? Colors.white70 : Colors.black87;
+    final targetUserId = widget.post.creatorId;
+    final currentUserId = LocalStorage.instance.getUserId();
+    final currentUserName = LocalStorage.instance.getUserName();
+    final isMe =
+        targetUserId != null &&
+            targetUserId.isNotEmpty &&
+            targetUserId == currentUserId ||
+        (currentUserName != null &&
+            widget.post.creatorName.trim().toLowerCase() ==
+                currentUserName.trim().toLowerCase());
 
     showModalBottomSheet(
       context: context,
@@ -149,6 +163,35 @@ class _FeedHeaderState extends State<FeedHeader> {
                   MediaDownloader.downloadPostMedia(context, widget.post);
                 },
               ),
+              if (!isMe && widget.post.id.isNotEmpty)
+                ListTile(
+                  leading: Icon(Icons.flag_outlined, color: iconColor),
+                  title: Text('Report', style: TextStyle(color: textColor)),
+                  onTap: () {
+                    Navigator.pop(bottomSheetContext);
+                    SafetyActions.report(
+                      context,
+                      targetType: ReportTargetType.post,
+                      targetId: widget.post.id,
+                    );
+                  },
+                ),
+              if (!isMe && targetUserId != null && targetUserId.isNotEmpty)
+                ListTile(
+                  leading: const Icon(
+                    Icons.block_outlined,
+                    color: AppColors.danger,
+                  ),
+                  title: Text('Block user', style: TextStyle(color: textColor)),
+                  onTap: () {
+                    Navigator.pop(bottomSheetContext);
+                    SafetyActions.block(
+                      context,
+                      userId: targetUserId,
+                      displayName: widget.post.creatorName,
+                    );
+                  },
+                ),
               const SizedBox(height: 12),
             ],
           ),
@@ -173,7 +216,8 @@ class _FeedHeaderState extends State<FeedHeader> {
     } catch (_) {}
 
     final targetUserId = widget.post.creatorId;
-    final isMe = (targetUserId != null &&
+    final isMe =
+        (targetUserId != null &&
             targetUserId.isNotEmpty &&
             currentUserId != null &&
             targetUserId == currentUserId) ||
@@ -191,7 +235,8 @@ class _FeedHeaderState extends State<FeedHeader> {
     String? effectiveTrk = widget.post.creatorTrkCode;
     if (effectiveTrk == null || effectiveTrk.trim().isEmpty) {
       if (isMe) {
-        effectiveTrk = LocalStorage.instance.getUserTrkCode() ??
+        effectiveTrk =
+            LocalStorage.instance.getUserTrkCode() ??
             profileProvider.currentProfile?.trkCode;
       } else if (creatorId.isNotEmpty) {
         effectiveTrk = FeedHeaderUserTrkCache.get(creatorId);
@@ -200,7 +245,8 @@ class _FeedHeaderState extends State<FeedHeader> {
     effectiveTrk = effectiveTrk?.trim();
 
     final hasTrk = effectiveTrk != null && effectiveTrk.isNotEmpty;
-    final hasCategory = widget.post.creatorCategory != null &&
+    final hasCategory =
+        widget.post.creatorCategory != null &&
         widget.post.creatorCategory!.trim().isNotEmpty;
     final hasLocation = widget.post.location.trim().isNotEmpty;
 
@@ -248,27 +294,17 @@ class _FeedHeaderState extends State<FeedHeader> {
                       child: Row(
                         children: [
                           if (hasLocation) ...[
-                            Icon(
-                              LucideIcons.mapPin,
-                              size: 12,
-                              color: subColor,
-                            ),
+                            Icon(LucideIcons.mapPin, size: 12, color: subColor),
                             const SizedBox(width: 4),
                             Text(
                               widget.post.location,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: subColor,
-                              ),
+                              style: TextStyle(fontSize: 12, color: subColor),
                             ),
                             if (hasTrk || hasCategory) ...[
                               const SizedBox(width: 6),
                               Text(
                                 '•  ',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: subColor,
-                                ),
+                                style: TextStyle(fontSize: 12, color: subColor),
                               ),
                             ],
                           ],
@@ -317,9 +353,11 @@ class _FeedHeaderState extends State<FeedHeader> {
                   ? null
                   : () async {
                       try {
-                        final newFollowing =
-                            await profileProvider.toggleFollowUser(creatorId,
-                                userName: widget.post.creatorName);
+                        final newFollowing = await profileProvider
+                            .toggleFollowUser(
+                              creatorId,
+                              userName: widget.post.creatorName,
+                            );
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
@@ -339,7 +377,8 @@ class _FeedHeaderState extends State<FeedHeader> {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
                               content: Text(
-                                  'Failed to update follow status. Please try again.'),
+                                'Failed to update follow status. Please try again.',
+                              ),
                               backgroundColor: AppColors.danger,
                               behavior: SnackBarBehavior.floating,
                             ),
@@ -349,21 +388,23 @@ class _FeedHeaderState extends State<FeedHeader> {
                     },
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: isFollowing
                       ? (isDark
-                          ? const Color(0xFF222222)
-                          : const Color(0xFFE2E8F0))
+                            ? const Color(0xFF222222)
+                            : const Color(0xFFE2E8F0))
                       : (isDark ? const Color(0xFF141414) : Colors.white),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
                     color: isFollowing
                         ? Colors.transparent
                         : (isDark
-                            ? Colors.white.withValues(alpha: 0.3)
-                            : const Color(0xFFCBD5E1)),
+                              ? Colors.white.withValues(alpha: 0.3)
+                              : const Color(0xFFCBD5E1)),
                     width: 1,
                   ),
                 ),
@@ -381,8 +422,8 @@ class _FeedHeaderState extends State<FeedHeader> {
                         style: TextStyle(
                           color: isFollowing
                               ? (isDark
-                                  ? Colors.white70
-                                  : const Color(0xFF475569))
+                                    ? Colors.white70
+                                    : const Color(0xFF475569))
                               : (isDark ? Colors.white : AppColors.black),
                           fontSize: 12.5,
                           fontWeight: FontWeight.w600,
@@ -394,10 +435,7 @@ class _FeedHeaderState extends State<FeedHeader> {
           ],
 
           IconButton(
-            icon: Icon(
-              Icons.more_vert,
-              color: iconColor,
-            ),
+            icon: Icon(Icons.more_vert, color: iconColor),
             onPressed: () => _showMoreOptions(context),
             splashRadius: 20,
             padding: EdgeInsets.zero,

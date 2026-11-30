@@ -14,6 +14,8 @@ import '../../../../core/storage/local_storage.dart';
 import '../../data/models/story_item_model.dart';
 import '../../data/models/user_stories_group_model.dart';
 import '../providers/stories_provider.dart';
+import '../../../safety/data/models/safety_models.dart';
+import '../../../safety/presentation/widgets/safety_actions.dart';
 
 class StoryViewerScreen extends StatefulWidget {
   final List<UserStoriesGroupModel> groups;
@@ -86,7 +88,10 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
     // Mark as viewed
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        context.read<StoriesProvider>().markStoryViewed(item.id, group.creatorId);
+        context.read<StoriesProvider>().markStoryViewed(
+          item.id,
+          group.creatorId,
+        );
       }
     });
 
@@ -96,15 +101,19 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
       final videoUri = Uri.tryParse(formattedUrl);
       if (videoUri != null) {
         _videoController = VideoPlayerController.networkUrl(videoUri)
-          ..initialize().then((_) {
-            if (!mounted) return;
-            setState(() {});
-            final dur = _videoController!.value.duration;
-            _startProgressTimer(dur.inMilliseconds > 0 ? dur : const Duration(seconds: 7));
-            _videoController!.play();
-          }).catchError((_) {
-            _startProgressTimer(const Duration(seconds: 5));
-          });
+          ..initialize()
+              .then((_) {
+                if (!mounted) return;
+                setState(() {});
+                final dur = _videoController!.value.duration;
+                _startProgressTimer(
+                  dur.inMilliseconds > 0 ? dur : const Duration(seconds: 7),
+                );
+                _videoController!.play();
+              })
+              .catchError((_) {
+                _startProgressTimer(const Duration(seconds: 5));
+              });
       } else {
         _startProgressTimer(const Duration(seconds: 5));
       }
@@ -159,7 +168,9 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
         setState(() {
           _groupIndex--;
           final prevGroup = widget.groups[_groupIndex];
-          _itemIndex = prevGroup.items.isNotEmpty ? prevGroup.items.length - 1 : 0;
+          _itemIndex = prevGroup.items.isNotEmpty
+              ? prevGroup.items.length - 1
+              : 0;
         });
         _initStoryItem();
       } else {
@@ -195,7 +206,10 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E1E),
-        title: const Text('Delete Story?', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        title: const Text(
+          'Delete Story?',
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+        ),
         content: const Text(
           'Are you sure you want to delete this story? This action cannot be undone.',
           style: TextStyle(color: Colors.white70),
@@ -203,7 +217,10 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel', style: TextStyle(color: Colors.white54)),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(color: Colors.white54),
+            ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.danger),
@@ -216,7 +233,10 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
 
     if (confirmed == true && mounted) {
       try {
-        await context.read<StoriesProvider>().deleteStory(item.id, group.creatorId);
+        await context.read<StoriesProvider>().deleteStory(
+          item.id,
+          group.creatorId,
+        );
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
@@ -240,6 +260,24 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
     } else {
       _resume();
     }
+  }
+
+  Future<void> _showStoryActions() async {
+    final item = _currentItem;
+    final group = _currentGroup;
+    if (item == null || group == null) return;
+    _pause();
+    await SafetyActions.showUserMenu(
+      context,
+      targetType: ReportTargetType.story,
+      targetId: item.id,
+      userId: group.creatorId,
+      displayName: group.displayName,
+      onBlocked: () {
+        if (mounted) Navigator.of(context).pop();
+      },
+    );
+    if (mounted) _resume();
   }
 
   String _formatTimeAgo(DateTime? time) {
@@ -267,7 +305,9 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
     if (group == null || item == null) {
       return const Scaffold(
         backgroundColor: Colors.black,
-        body: Center(child: CircularProgressIndicator(color: AppColors.primary)),
+        body: Center(
+          child: CircularProgressIndicator(color: AppColors.primary),
+        ),
       );
     }
 
@@ -279,7 +319,8 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
         onLongPressStart: (_) => _pause(),
         onLongPressEnd: (_) => _resume(),
         onVerticalDragEnd: (details) {
-          if (details.primaryVelocity != null && details.primaryVelocity! > 300) {
+          if (details.primaryVelocity != null &&
+              details.primaryVelocity! > 300) {
             context.pop();
           }
         },
@@ -289,24 +330,33 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
             // Media View
             Center(
               child: item.isVideo
-                  ? (_videoController != null && _videoController!.value.isInitialized
-                      ? AspectRatio(
-                          aspectRatio: _videoController!.value.aspectRatio,
-                          child: VideoPlayer(_videoController!),
-                        )
-                      : const Center(
-                          child: CircularProgressIndicator(color: AppColors.primary),
-                        ))
+                  ? (_videoController != null &&
+                            _videoController!.value.isInitialized
+                        ? AspectRatio(
+                            aspectRatio: _videoController!.value.aspectRatio,
+                            child: VideoPlayer(_videoController!),
+                          )
+                        : const Center(
+                            child: CircularProgressIndicator(
+                              color: AppColors.primary,
+                            ),
+                          ))
                   : CachedNetworkImage(
                       imageUrl: formattedUrl,
                       fit: BoxFit.contain,
                       width: double.infinity,
                       height: double.infinity,
                       placeholder: (context, url) => const Center(
-                        child: CircularProgressIndicator(color: AppColors.primary),
+                        child: CircularProgressIndicator(
+                          color: AppColors.primary,
+                        ),
                       ),
                       errorWidget: (context, url, error) => const Center(
-                        child: Icon(Icons.broken_image_rounded, color: Colors.white38, size: 64),
+                        child: Icon(
+                          Icons.broken_image_rounded,
+                          color: Colors.white38,
+                          size: 64,
+                        ),
                       ),
                     ),
             ),
@@ -374,18 +424,23 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
                                 color: Colors.white.withValues(alpha: 0.3),
                                 child: idx < _itemIndex
                                     ? Container(color: Colors.white)
-                                    : (idx == _itemIndex && _animController != null
-                                        ? AnimatedBuilder(
-                                            animation: _animController!,
-                                            builder: (ctx, _) {
-                                              return FractionallySizedBox(
-                                                alignment: Alignment.centerLeft,
-                                                widthFactor: _animController!.value,
-                                                child: Container(color: Colors.white),
-                                              );
-                                            },
-                                          )
-                                        : const SizedBox.shrink()),
+                                    : (idx == _itemIndex &&
+                                              _animController != null
+                                          ? AnimatedBuilder(
+                                              animation: _animController!,
+                                              builder: (ctx, _) {
+                                                return FractionallySizedBox(
+                                                  alignment:
+                                                      Alignment.centerLeft,
+                                                  widthFactor:
+                                                      _animController!.value,
+                                                  child: Container(
+                                                    color: Colors.white,
+                                                  ),
+                                                );
+                                              },
+                                            )
+                                          : const SizedBox.shrink()),
                               ),
                             ),
                           ),
@@ -409,7 +464,9 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                group.creatorName.isNotEmpty ? group.creatorName : group.creatorUsername,
+                                group.creatorName.isNotEmpty
+                                    ? group.creatorName
+                                    : group.creatorUsername,
                                 style: GoogleFonts.poppins(
                                   color: Colors.white,
                                   fontSize: 14,
@@ -427,14 +484,32 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
                             ],
                           ),
                         ),
+                        if (!_isMyStory)
+                          IconButton(
+                            icon: const Icon(
+                              Icons.more_vert,
+                              color: Colors.white,
+                              size: 22,
+                            ),
+                            tooltip: 'Story options',
+                            onPressed: _showStoryActions,
+                          ),
                         if (_isMyStory)
                           IconButton(
-                            icon: const Icon(LucideIcons.trash2, color: Colors.white70, size: 20),
+                            icon: const Icon(
+                              LucideIcons.trash2,
+                              color: Colors.white70,
+                              size: 20,
+                            ),
                             onPressed: _confirmDeleteStory,
                             tooltip: 'Delete story',
                           ),
                         IconButton(
-                          icon: const Icon(Icons.close_rounded, color: Colors.white, size: 26),
+                          icon: const Icon(
+                            Icons.close_rounded,
+                            color: Colors.white,
+                            size: 26,
+                          ),
                           onPressed: () => context.pop(),
                         ),
                       ],

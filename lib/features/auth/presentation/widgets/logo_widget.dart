@@ -3,7 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'glow_dot.dart';
 class LogoWidget extends StatelessWidget {
-  const LogoWidget();
+  const LogoWidget({super.key});
 
   @override
   Widget build(BuildContext context) {

@@ -21,7 +21,7 @@ class AIInsightCard extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.purple.withOpacity(.35),
+            color: Colors.purple.withValues(alpha: .35),
             blurRadius: 18,
             offset: const Offset(0, 10),
           ),
@@ -38,7 +38,7 @@ class AIInsightCard extends StatelessWidget {
                 width: 42,
                 height: 42,
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(.15),
+                  color: Colors.white.withValues(alpha: .15),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(
@@ -66,7 +66,7 @@ class AIInsightCard extends StatelessWidget {
                   vertical: 5,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(.15),
+                  color: Colors.white.withValues(alpha: .15),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: const Text(
@@ -85,7 +85,7 @@ class AIInsightCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(15),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(.12),
+              color: Colors.white.withValues(alpha: .12),
               borderRadius: BorderRadius.circular(18),
             ),
             child: const Text(
@@ -152,7 +152,7 @@ class AIInsightCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(.10),
+              color: Colors.white.withValues(alpha: .10),
               borderRadius: BorderRadius.circular(16),
             ),
             child: Row(
@@ -166,7 +166,7 @@ class AIInsightCard extends StatelessWidget {
                   child: Text(
                     "AI Tip: Reply within the next hour to maintain momentum and increase your chances of being shortlisted.",
                     style: TextStyle(
-                      color: Colors.white.withOpacity(.95),
+                      color: Colors.white.withValues(alpha: .95),
                       fontSize: 14,
                       height: 1.5,
                     ),
@@ -184,7 +184,7 @@ class AIInsightCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(.12),
+        color: Colors.white.withValues(alpha: .12),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -203,7 +203,7 @@ class AIInsightCard extends StatelessWidget {
           Text(
             title,
             style: TextStyle(
-              color: Colors.white.withOpacity(.75),
+              color: Colors.white.withValues(alpha: .75),
               fontSize: 12,
             ),
           ),

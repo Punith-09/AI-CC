@@ -7,6 +7,8 @@ class AppRoutes {
   static const String forgotPassword = "/forgotPassword";
   static const String changePassword = "/changePassword";
   static const String deleteAccount = "/deleteAccount";
+  static const String blockedUsers = "/blockedUsers";
+  static const String terms = "/terms";
   static const String splash = "/splash";
 
   static const String home = "/home";
@@ -33,12 +35,11 @@ class AppRoutes {
   static const String uploadVideo = "/uploadVideo";
   static const String appliedAuditions = "/appliedAuditions";
   static const String watchVideo = "/watchVideo";
-  static const String subscription = "/subscription";
   static const String storyUpload = "/storyUpload";
   static const String storyViewer = "/storyViewer";
   static const String liveStats = "/liveStats";
   static const String statUsersList = "/statUsersList";
 
   static const String phoneLogin = '/phoneLogin';
-  static const String linkPhone  = '/linkPhone';
+  static const String linkPhone = '/linkPhone';
 }

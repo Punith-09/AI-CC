@@ -24,14 +24,14 @@ class SocialButton extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 16),
           decoration: BoxDecoration(
-            color: AppColors.card.withOpacity(.55),
+            color: AppColors.card.withValues(alpha: .55),
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
-              color: AppColors.border.withOpacity(.6),
+              color: AppColors.border.withValues(alpha: .6),
             ),
             boxShadow: [
               BoxShadow(
-                color: color.withOpacity(.15),
+                color: color.withValues(alpha: .15),
                 blurRadius: 12,
               ),
             ],

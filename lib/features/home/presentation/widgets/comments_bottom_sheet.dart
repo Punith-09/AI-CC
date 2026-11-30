@@ -1,30 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/di/injection_container.dart';
-import '../../../../core/routes/app_routes.dart';
 import '../../../../core/storage/local_storage.dart';
 import '../../../../common/widgets/user_avatar.dart';
 import '../../../artist_profile/data/models/artist_model.dart';
 import '../../../artist_profile/data/repository/profile_repository.dart';
-import '../../../subscription/presentation/providers/subscription_provider.dart';
-import '../../../subscription/presentation/widgets/limit_upgrade_dialog.dart';
 import '../../data/models/comment_model.dart';
 import '../../data/models/feed_post_model.dart';
 import '../../data/repository/home_repository.dart';
 import '../providers/home_feed_provider.dart';
+import '../../../safety/data/models/safety_models.dart';
+import '../../../safety/presentation/widgets/safety_actions.dart';
 
 class CommentsBottomSheet extends StatefulWidget {
   final FeedPostModel? post;
   final String? postId;
 
-  const CommentsBottomSheet({
-    super.key,
-    this.post,
-    this.postId,
-  });
+  const CommentsBottomSheet({super.key, this.post, this.postId});
 
   @override
   State<CommentsBottomSheet> createState() => _CommentsBottomSheetState();
@@ -42,8 +36,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
   bool _isPosting = false;
   String? _errorMessage;
 
-  String get effectivePostId =>
-      widget.post?.id ?? widget.postId ?? '';
+  String get effectivePostId => widget.post?.id ?? widget.postId ?? '';
 
   @override
   void initState() {
@@ -126,19 +119,25 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
       if (myId.isNotEmpty && comment.userId == myId) {
         _comments[i] = comment.copyWith(
           username: myName,
-          profileImage: comment.profileImage.isNotEmpty ? comment.profileImage : myPic,
+          profileImage: comment.profileImage.isNotEmpty
+              ? comment.profileImage
+              : myPic,
         );
         continue;
       }
 
       // If author name is generic or missing, and we have a userId
-      if ((comment.username.isEmpty || comment.username == 'Artist' || comment.username == 'User') &&
+      if ((comment.username.isEmpty ||
+              comment.username == 'Artist' ||
+              comment.username == 'User') &&
           comment.userId.isNotEmpty) {
         if (_cachedUserProfiles.containsKey(comment.userId)) {
           final cached = _cachedUserProfiles[comment.userId]!;
           _comments[i] = comment.copyWith(
             username: cached.name.isNotEmpty ? cached.name : comment.username,
-            profileImage: cached.profileImage.isNotEmpty ? cached.profileImage : comment.profileImage,
+            profileImage: cached.profileImage.isNotEmpty
+                ? cached.profileImage
+                : comment.profileImage,
           );
         } else {
           // Fetch user profile in background
@@ -154,11 +153,17 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
         final profile = await sl<ProfileRepository>().getUserProfile(userId);
         _cachedUserProfiles[userId] = profile;
 
-        if (mounted && index < _comments.length && _comments[index].userId == userId) {
+        if (mounted &&
+            index < _comments.length &&
+            _comments[index].userId == userId) {
           setState(() {
             _comments[index] = _comments[index].copyWith(
-              username: profile.name.isNotEmpty ? profile.name : _comments[index].username,
-              profileImage: profile.profileImage.isNotEmpty ? profile.profileImage : _comments[index].profileImage,
+              username: profile.name.isNotEmpty
+                  ? profile.name
+                  : _comments[index].username,
+              profileImage: profile.profileImage.isNotEmpty
+                  ? profile.profileImage
+                  : _comments[index].profileImage,
             );
           });
         }
@@ -170,8 +175,10 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
   void _updateFeedCount(int count) {
     if (widget.post == null || !mounted) return;
     try {
-      Provider.of<HomeFeedProvider>(context, listen: false)
-          .updateCommentsCount(widget.post!.id, count);
+      Provider.of<HomeFeedProvider>(
+        context,
+        listen: false,
+      ).updateCommentsCount(widget.post!.id, count);
     } catch (_) {}
   }
 
@@ -234,13 +241,18 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
 
       final finalComment = createdComment.copyWith(
         userId: createdComment.userId.isNotEmpty ? createdComment.userId : myId,
-        username: (createdComment.username.isNotEmpty && createdComment.username != 'Artist' && createdComment.username != 'User')
+        username:
+            (createdComment.username.isNotEmpty &&
+                createdComment.username != 'Artist' &&
+                createdComment.username != 'User')
             ? createdComment.username
             : myName,
         profileImage: createdComment.profileImage.isNotEmpty
             ? createdComment.profileImage
             : myPic,
-        createdAt: (createdComment.createdAt != null && createdComment.createdAt!.isNotEmpty)
+        createdAt:
+            (createdComment.createdAt != null &&
+                createdComment.createdAt!.isNotEmpty)
             ? createdComment.createdAt
             : nowIso,
       );
@@ -287,13 +299,12 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
   Future<void> _handleToggleCommentLike(int index) async {
     final comment = _comments[index];
     final bool newLiked = !comment.isLiked;
-    final int newLikes = newLiked ? comment.likes + 1 : (comment.likes > 0 ? comment.likes - 1 : 0);
+    final int newLikes = newLiked
+        ? comment.likes + 1
+        : (comment.likes > 0 ? comment.likes - 1 : 0);
 
     setState(() {
-      _comments[index] = comment.copyWith(
-        isLiked: newLiked,
-        likes: newLikes,
-      );
+      _comments[index] = comment.copyWith(isLiked: newLiked, likes: newLikes);
     });
 
     if (comment.id.isEmpty) return;
@@ -303,7 +314,9 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
       final res = await repository.toggleCommentLike(comment.id);
       if (res.isNotEmpty && mounted) {
         final rawLiked = res['liked'] ?? res['isLiked'];
-        final serverLiked = rawLiked is bool ? rawLiked : (rawLiked?.toString() == 'true');
+        final serverLiked = rawLiked is bool
+            ? rawLiked
+            : (rawLiked?.toString() == 'true');
 
         final rawLikes = res['likes'] ?? res['likesCount'];
         final serverLikes = rawLikes is int
@@ -333,15 +346,15 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
     final sheetBg = isDark ? AppColors.darkCard : Colors.white;
     final titleColor = isDark ? AppColors.darkText : AppColors.lightText;
     final handleColor = isDark ? Colors.white24 : Colors.black12;
-    final dividerColor = isDark ? AppColors.darkDivider : AppColors.lightDivider;
+    final dividerColor = isDark
+        ? AppColors.darkDivider
+        : AppColors.lightDivider;
 
     return Container(
       height: MediaQuery.of(context).size.height * 0.78,
       decoration: BoxDecoration(
         color: sheetBg,
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(24),
-        ),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Column(
         children: [
@@ -367,9 +380,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
           Divider(color: dividerColor),
 
           // Comments List
-          Expanded(
-            child: _buildCommentsList(),
-          ),
+          Expanded(child: _buildCommentsList()),
 
           // Bottom Input Bar
           _buildInputBar(),
@@ -381,15 +392,19 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
   Widget _buildCommentsList() {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final textColor = isDark ? AppColors.darkText : AppColors.lightText;
-    final textSecondary = isDark ? AppColors.darkTextSecondary : const Color(0xFF64748B);
-    final textTertiary = isDark ? AppColors.darkTextSecondary.withValues(alpha: 0.6) : const Color(0xFF94A3B8);
-    final dividerColor = isDark ? AppColors.darkDivider : AppColors.lightDivider;
+    final textSecondary = isDark
+        ? AppColors.darkTextSecondary
+        : const Color(0xFF64748B);
+    final textTertiary = isDark
+        ? AppColors.darkTextSecondary.withValues(alpha: 0.6)
+        : const Color(0xFF94A3B8);
+    final dividerColor = isDark
+        ? AppColors.darkDivider
+        : AppColors.lightDivider;
 
     if (_isLoading) {
       return const Center(
-        child: CircularProgressIndicator(
-          color: AppColors.primary,
-        ),
+        child: CircularProgressIndicator(color: AppColors.primary),
       );
     }
 
@@ -410,10 +425,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 10),
-            TextButton(
-              onPressed: _fetchComments,
-              child: const Text('Retry'),
-            ),
+            TextButton(onPressed: _fetchComments, child: const Text('Retry')),
           ],
         ),
       );
@@ -441,10 +453,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
             const SizedBox(height: 4),
             Text(
               "Be the first to share your thoughts!",
-              style: TextStyle(
-                color: textTertiary,
-                fontSize: 13,
-              ),
+              style: TextStyle(color: textTertiary, fontSize: 13),
             ),
           ],
         ),
@@ -455,13 +464,16 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
       controller: _scrollController,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       itemCount: _comments.length,
-      separatorBuilder: (context, index) => Divider(
-        color: dividerColor,
-        height: 16,
-      ),
+      separatorBuilder: (context, index) =>
+          Divider(color: dividerColor, height: 16),
       itemBuilder: (context, index) {
         final comment = _comments[index];
-        final displayName = comment.username.isNotEmpty ? comment.username : 'Artist';
+        final displayName = comment.username.isNotEmpty
+            ? comment.username
+            : 'Artist';
+        final currentUserId = LocalStorage.instance.getUserId();
+        final isOwnComment =
+            comment.userId.isNotEmpty && comment.userId == currentUserId;
 
         return ListTile(
           contentPadding: EdgeInsets.zero,
@@ -487,19 +499,12 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
               ),
               if (comment.isVerified) ...[
                 const SizedBox(width: 4),
-                const Icon(
-                  Icons.verified,
-                  size: 14,
-                  color: AppColors.primary,
-                ),
+                const Icon(Icons.verified, size: 14, color: AppColors.primary),
               ],
               const SizedBox(width: 8),
               Text(
                 comment.timeAgo,
-                style: TextStyle(
-                  fontSize: 11,
-                  color: textTertiary,
-                ),
+                style: TextStyle(fontSize: 11, color: textTertiary),
               ),
             ],
           ),
@@ -514,47 +519,102 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
               ),
             ),
           ),
-          trailing: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () => _handleToggleCommentLike(index),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 200),
-                    transitionBuilder: (child, anim) => ScaleTransition(scale: anim, child: child),
-                    child: Icon(
-                      comment.isLiked ? Icons.favorite : Icons.favorite_border,
-                      key: ValueKey('comment_like_${comment.id}_${comment.isLiked}'),
-                      size: 20,
-                      color: comment.isLiked ? const Color(0xFFE940B7) : (isDark ? AppColors.darkTextSecondary : const Color(0xFF94A3B8)),
-                      shadows: comment.isLiked
-                          ? const [
-                              Shadow(
-                                color: Color(0xFFE940B7),
-                                blurRadius: 10,
-                              ),
-                            ]
-                          : null,
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (!isOwnComment)
+                PopupMenuButton<String>(
+                  padding: EdgeInsets.zero,
+                  icon: Icon(Icons.more_vert, color: textTertiary, size: 20),
+                  onSelected: (action) {
+                    if (action == 'report' && comment.id.isNotEmpty) {
+                      SafetyActions.report(
+                        context,
+                        targetType: ReportTargetType.comment,
+                        targetId: comment.id,
+                      );
+                    } else if (action == 'block' && comment.userId.isNotEmpty) {
+                      SafetyActions.block(
+                        context,
+                        userId: comment.userId,
+                        displayName: displayName,
+                        onBlocked: () {
+                          if (!mounted) return;
+                          setState(() {
+                            _comments.removeWhere(
+                              (item) => item.userId == comment.userId,
+                            );
+                          });
+                          _updateFeedCount(_comments.length);
+                        },
+                      );
+                    }
+                  },
+                  itemBuilder: (_) => const [
+                    PopupMenuItem(
+                      value: 'report',
+                      child: Text('Report comment'),
                     ),
-                  ),
-                  if (comment.likes > 0) ...[
-                    const SizedBox(height: 2),
-                    Text(
-                      "${comment.likes}",
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600,
-                        color: comment.isLiked ? const Color(0xFFE940B7) : textSecondary,
-                      ),
-                    ),
+                    PopupMenuItem(value: 'block', child: Text('Block user')),
                   ],
-                ],
+                ),
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => _handleToggleCommentLike(index),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 6,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 200),
+                        transitionBuilder: (child, anim) =>
+                            ScaleTransition(scale: anim, child: child),
+                        child: Icon(
+                          comment.isLiked
+                              ? Icons.favorite
+                              : Icons.favorite_border,
+                          key: ValueKey(
+                            'comment_like_${comment.id}_${comment.isLiked}',
+                          ),
+                          size: 20,
+                          color: comment.isLiked
+                              ? const Color(0xFFE940B7)
+                              : (isDark
+                                    ? AppColors.darkTextSecondary
+                                    : const Color(0xFF94A3B8)),
+                          shadows: comment.isLiked
+                              ? const [
+                                  Shadow(
+                                    color: Color(0xFFE940B7),
+                                    blurRadius: 10,
+                                  ),
+                                ]
+                              : null,
+                        ),
+                      ),
+                      if (comment.likes > 0) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          '${comment.likes}',
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                            color: comment.isLiked
+                                ? const Color(0xFFE940B7)
+                                : textSecondary,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
               ),
-            ),
+            ],
           ),
         );
       },
@@ -566,52 +626,54 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
     final inputBg = isDark ? AppColors.darkSurface : const Color(0xFFF1F5F9);
     final inputBorder = isDark ? AppColors.darkBorder : const Color(0xFFE2E8F0);
     final inputText = isDark ? AppColors.darkText : AppColors.lightText;
-    final inputHint = isDark ? AppColors.darkTextSecondary : const Color(0xFF94A3B8);
+    final inputHint = isDark
+        ? AppColors.darkTextSecondary
+        : const Color(0xFF94A3B8);
 
     return SafeArea(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-      // TODO: Re-enable subscription quota display when ready
-      // Consumer<SubscriptionProvider>(
-      //   builder: (context, subProvider, _) {
-      //     final remaining = subProvider.remainingToday.comments;
-      //     final total = subProvider.limits.commentsPerDay;
-      //     final plan = subProvider.planLabel;
-      //     return Padding(
-      //       padding: const EdgeInsets.only(left: 20, right: 20, bottom: 4),
-      //       child: Row(
-      //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      //         children: [
-      //           Text(
-      //             "$remaining of $total comments left today ($plan)",
-      //             style: TextStyle(
-      //               fontSize: 11,
-      //               color: remaining <= 0
-      //                   ? const Color(0xFFF59E0B)
-      //                   : (isDark ? AppColors.darkTextSecondary : const Color(0xFF64748B)),
-      //               fontWeight: remaining <= 0 ? FontWeight.bold : FontWeight.normal,
-      //             ),
-      //           ),
-      //           if (remaining <= 5 && !subProvider.activePlan.contains('max'))
-      //             GestureDetector(
-      //               onTap: () {
-      //                 context.push(AppRoutes.subscription);
-      //               },
-      //               child: const Text(
-      //                 "Upgrade for more",
-      //                 style: TextStyle(
-      //                   fontSize: 11,
-      //                   color: Color(0xFF1CC8FF),
-      //                   fontWeight: FontWeight.bold,
-      //                 ),
-      //               ),
-      //             ),
-      //         ],
-      //       ),
-      //     );
-      //   },
-      // ),
+          // TODO: Re-enable subscription quota display when ready
+          // Consumer<SubscriptionProvider>(
+          //   builder: (context, subProvider, _) {
+          //     final remaining = subProvider.remainingToday.comments;
+          //     final total = subProvider.limits.commentsPerDay;
+          //     final plan = subProvider.planLabel;
+          //     return Padding(
+          //       padding: const EdgeInsets.only(left: 20, right: 20, bottom: 4),
+          //       child: Row(
+          //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          //         children: [
+          //           Text(
+          //             "$remaining of $total comments left today ($plan)",
+          //             style: TextStyle(
+          //               fontSize: 11,
+          //               color: remaining <= 0
+          //                   ? const Color(0xFFF59E0B)
+          //                   : (isDark ? AppColors.darkTextSecondary : const Color(0xFF64748B)),
+          //               fontWeight: remaining <= 0 ? FontWeight.bold : FontWeight.normal,
+          //             ),
+          //           ),
+          //           if (remaining <= 5 && !subProvider.activePlan.contains('max'))
+          //             GestureDetector(
+          //               onTap: () {
+          //                 context.push(AppRoutes.subscription);
+          //               },
+          //               child: const Text(
+          //                 "Upgrade for more",
+          //                 style: TextStyle(
+          //                   fontSize: 11,
+          //                   color: Color(0xFF1CC8FF),
+          //                   fontWeight: FontWeight.bold,
+          //                 ),
+          //               ),
+          //             ),
+          //         ],
+          //       ),
+          //     );
+          //   },
+          // ),
           Padding(
             padding: const EdgeInsets.fromLTRB(14, 2, 14, 12),
             child: Row(
@@ -621,23 +683,15 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                     decoration: BoxDecoration(
                       color: inputBg,
                       borderRadius: BorderRadius.circular(24),
-                      border: Border.all(
-                        color: inputBorder,
-                      ),
+                      border: Border.all(color: inputBorder),
                     ),
                     child: TextField(
                       controller: _commentController,
-                      style: TextStyle(
-                        color: inputText,
-                        fontSize: 14,
-                      ),
+                      style: TextStyle(color: inputText, fontSize: 14),
                       cursorColor: AppColors.primary,
                       decoration: InputDecoration(
                         hintText: "Write a comment...",
-                        hintStyle: TextStyle(
-                          color: inputHint,
-                          fontSize: 14,
-                        ),
+                        hintStyle: TextStyle(color: inputHint, fontSize: 14),
                         border: InputBorder.none,
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 18,

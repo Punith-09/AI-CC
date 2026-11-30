@@ -43,7 +43,7 @@ class InfoCard extends StatelessWidget {
               width: 42,
               height: 42,
               decoration: BoxDecoration(
-                color: iconColor.withOpacity(.15),
+                color: iconColor.withValues(alpha: .15),
                 shape: BoxShape.circle,
               ),
               child: Icon(

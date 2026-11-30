@@ -28,7 +28,9 @@ class HomeFeedProvider extends ChangeNotifier {
   List<FeedPostModel> get imagePosts => _posts.where((p) => p.isPhoto).toList();
   List<FeedPostModel> get videoPosts => _hasFetchedVideos
       ? _videoPosts
-      : (_videoPosts.isNotEmpty ? _videoPosts : _posts.where((p) => p.isVideo).toList());
+      : (_videoPosts.isNotEmpty
+            ? _videoPosts
+            : _posts.where((p) => p.isVideo).toList());
   List<FeedPostModel> get paginatedVideos => _videoPosts;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
@@ -109,7 +111,10 @@ class HomeFeedProvider extends ChangeNotifier {
     try {
       const int limit = _videoPageSize;
       const int offset = 0;
-      final videos = await _homeRepository.getVideosFeed(limit: limit, offset: offset);
+      final videos = await _homeRepository.getVideosFeed(
+        limit: limit,
+        offset: offset,
+      );
 
       final Set<String> seenIds = {};
       final List<FeedPostModel> deduped = [];
@@ -147,7 +152,10 @@ class HomeFeedProvider extends ChangeNotifier {
     try {
       const int limit = _videoPageSize;
       final int offset = _videoOffset;
-      final newVideos = await _homeRepository.getVideosFeed(limit: limit, offset: offset);
+      final newVideos = await _homeRepository.getVideosFeed(
+        limit: limit,
+        offset: offset,
+      );
 
       if (newVideos.isEmpty) {
         _hasMoreVideos = false;
@@ -156,7 +164,10 @@ class HomeFeedProvider extends ChangeNotifier {
         return;
       }
 
-      final existingIds = _videoPosts.map((v) => v.id).where((id) => id.isNotEmpty).toSet();
+      final existingIds = _videoPosts
+          .map((v) => v.id)
+          .where((id) => id.isNotEmpty)
+          .toSet();
       final List<FeedPostModel> toAppend = [];
       for (final v in newVideos) {
         if (v.id.isEmpty || !existingIds.contains(v.id)) {
@@ -207,7 +218,9 @@ class HomeFeedProvider extends ChangeNotifier {
     final videoIndex = _videoPosts.indexWhere((p) => p.id == postId);
     if (postIndex == -1 && videoIndex == -1) return;
 
-    final originalPost = postIndex != -1 ? _posts[postIndex] : _videoPosts[videoIndex];
+    final originalPost = postIndex != -1
+        ? _posts[postIndex]
+        : _videoPosts[videoIndex];
     final bool newLiked = !originalPost.liked;
 
     final int newLikesCount = newLiked
@@ -235,8 +248,14 @@ class HomeFeedProvider extends ChangeNotifier {
         isVideo: originalPost.isVideo,
       );
 
-      final serverLiked = res['liked'] as bool? ?? (res['data'] is Map ? res['data']['liked'] as bool? : null) ?? newLiked;
-      final dynamic rawLikesCount = res['likesCount'] ?? res['data']?['likesCount'] ?? (res['likes'] is List ? (res['likes'] as List).length : null);
+      final serverLiked =
+          res['liked'] as bool? ??
+          (res['data'] is Map ? res['data']['liked'] as bool? : null) ??
+          newLiked;
+      final dynamic rawLikesCount =
+          res['likesCount'] ??
+          res['data']?['likesCount'] ??
+          (res['likes'] is List ? (res['likes'] as List).length : null);
       int serverLikesCount = newLikesCount;
       if (rawLikesCount is int) {
         serverLikesCount = rawLikesCount;
@@ -270,7 +289,6 @@ class HomeFeedProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
-
 
   final Set<String> _followingUserIds = {};
   final Set<String> _followLoadingUserIds = {};
@@ -341,7 +359,11 @@ class HomeFeedProvider extends ChangeNotifier {
   }
 
   /// Syncs like state for a post across screens
-  void syncPostLike(String postId, {required bool liked, required int likesCount}) {
+  void syncPostLike(
+    String postId, {
+    required bool liked,
+    required int likesCount,
+  }) {
     final postIndex = _posts.indexWhere((p) => p.id == postId);
     final videoIndex = _videoPosts.indexWhere((p) => p.id == postId);
 
@@ -372,7 +394,9 @@ class HomeFeedProvider extends ChangeNotifier {
       _posts[postIndex] = _posts[postIndex].copyWith(commentsCount: count);
     }
     if (videoIndex != -1) {
-      _videoPosts[videoIndex] = _videoPosts[videoIndex].copyWith(commentsCount: count);
+      _videoPosts[videoIndex] = _videoPosts[videoIndex].copyWith(
+        commentsCount: count,
+      );
     }
     if (postIndex != -1 || videoIndex != -1) {
       notifyListeners();
@@ -386,6 +410,17 @@ class HomeFeedProvider extends ChangeNotifier {
     final vLen = _videoPosts.length;
     _videoPosts.removeWhere((p) => p.id == postId);
     if (_posts.length != pLen || _videoPosts.length != vLen) {
+      notifyListeners();
+    }
+  }
+
+  void removePostsByCreator(String creatorId) {
+    if (creatorId.isEmpty) return;
+    final oldPostCount = _posts.length;
+    final oldVideoCount = _videoPosts.length;
+    _posts.removeWhere((post) => post.creatorId == creatorId);
+    _videoPosts.removeWhere((post) => post.creatorId == creatorId);
+    if (_posts.length != oldPostCount || _videoPosts.length != oldVideoCount) {
       notifyListeners();
     }
   }
@@ -408,4 +443,3 @@ class HomeFeedProvider extends ChangeNotifier {
     notifyListeners();
   }
 }
-

@@ -46,7 +46,7 @@ class GradientProgressBar extends StatelessWidget {
                     borderRadius: BorderRadius.circular(20),
                     boxShadow: [
                       BoxShadow(
-                        color: colors.first.withOpacity(0.45),
+                        color: colors.first.withValues(alpha: 0.45),
                         blurRadius: 8,
                         spreadRadius: 1,
                       ),

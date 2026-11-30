@@ -112,8 +112,9 @@ class AppSidebar extends StatelessWidget {
                       onPressed: () => Navigator.of(dialogContext).pop(true),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
-                        foregroundColor:
-                            isDark ? AppColors.black : AppColors.white,
+                        foregroundColor: isDark
+                            ? AppColors.black
+                            : AppColors.white,
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -168,8 +169,9 @@ class AppSidebar extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor = isDark ? const Color(0xFF0D0D0D) : Colors.white;
     final titleColor = isDark ? AppColors.darkText : AppColors.lightText;
-    final subtitleColor =
-        isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
+    final subtitleColor = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.lightTextSecondary;
     final dividerColor = isDark
         ? Colors.white.withValues(alpha: 0.08)
         : const Color(0xFFE5E7EB);
@@ -220,10 +222,7 @@ class AppSidebar extends StatelessWidget {
                           fontWeight: FontWeight.w500,
                         ),
                       ),
-                      if (badge != null) ...[
-                        const SizedBox(width: 8),
-                        badge,
-                      ],
+                      if (badge != null) ...[const SizedBox(width: 8), badge],
                     ],
                   ),
                 ),
@@ -282,10 +281,7 @@ class AppSidebar extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     'Manage your preferences',
-                    style: TextStyle(
-                      color: subtitleColor,
-                      fontSize: 13,
-                    ),
+                    style: TextStyle(color: subtitleColor, fontSize: 13),
                   ),
                 ],
               ),
@@ -318,6 +314,22 @@ class AppSidebar extends StatelessWidget {
                     onTap: () {
                       Navigator.of(context).pop();
                       context.push(AppRoutes.liveStats);
+                    },
+                  ),
+                  buildSectionItem(
+                    icon: Icons.block_outlined,
+                    label: 'Blocked Users',
+                    onTap: () {
+                      Navigator.of(context).pop();
+                      context.push(AppRoutes.blockedUsers);
+                    },
+                  ),
+                  buildSectionItem(
+                    icon: Icons.description_outlined,
+                    label: 'Terms of Use',
+                    onTap: () {
+                      Navigator.of(context).pop();
+                      context.push(AppRoutes.terms);
                     },
                   ),
                   Builder(
@@ -415,12 +427,13 @@ class _InviteSheetState extends State<_InviteSheet> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final sheetBg = isDark ? const Color(0xFF1A1A1A) : Colors.white;
     final titleColor = isDark ? Colors.white : const Color(0xFF111827);
-    final subtitleColor =
-        isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
-    final linkBg =
-        isDark ? const Color(0xFF2A2A2A) : const Color(0xFFF3F0FF);
-    final linkBorder =
-        isDark ? const Color(0xFF3A3A3A) : const Color(0xFFDDD6FE);
+    final subtitleColor = isDark
+        ? const Color(0xFF94A3B8)
+        : const Color(0xFF64748B);
+    final linkBg = isDark ? const Color(0xFF2A2A2A) : const Color(0xFFF3F0FF);
+    final linkBorder = isDark
+        ? const Color(0xFF3A3A3A)
+        : const Color(0xFFDDD6FE);
 
     return Container(
       decoration: BoxDecoration(
@@ -477,10 +490,7 @@ class _InviteSheetState extends State<_InviteSheet> {
                     const SizedBox(height: 4),
                     Text(
                       'Share with friends and grow together',
-                      style: TextStyle(
-                        color: subtitleColor,
-                        fontSize: 13,
-                      ),
+                      style: TextStyle(color: subtitleColor, fontSize: 13),
                     ),
                   ],
                 ),
@@ -573,9 +583,7 @@ class _InviteSheetState extends State<_InviteSheet> {
                         transitionBuilder: (child, anim) =>
                             ScaleTransition(scale: anim, child: child),
                         child: Icon(
-                          _copied
-                              ? Icons.check_rounded
-                              : Icons.copy_rounded,
+                          _copied ? Icons.check_rounded : Icons.copy_rounded,
                           key: ValueKey(_copied),
                           color: AppColors.primary,
                           size: 18,

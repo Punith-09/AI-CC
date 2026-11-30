@@ -33,9 +33,7 @@ class StoriesProvider extends ChangeNotifier {
     final myId = currentUserId;
     if (myId == null || myId.isEmpty) return null;
     try {
-      return _storyGroups.firstWhere(
-        (group) => group.creatorId == myId,
-      );
+      return _storyGroups.firstWhere((group) => group.creatorId == myId);
     } catch (_) {
       return null;
     }
@@ -48,7 +46,8 @@ class StoriesProvider extends ChangeNotifier {
     return _storyGroups.where((group) => group.creatorId != myId).toList();
   }
 
-  bool get hasMyStory => myStoriesGroup != null && myStoriesGroup!.items.isNotEmpty;
+  bool get hasMyStory =>
+      myStoriesGroup != null && myStoriesGroup!.items.isNotEmpty;
 
   Future<void> fetchStories({bool silent = false}) async {
     if (!silent) {
@@ -108,7 +107,9 @@ class StoriesProvider extends ChangeNotifier {
       final itemIndex = group.items.indexWhere((item) => item.id == storyId);
       if (itemIndex != -1) {
         final updatedItems = List<StoryItemModel>.from(group.items);
-        updatedItems[itemIndex] = updatedItems[itemIndex].copyWith(viewed: true);
+        updatedItems[itemIndex] = updatedItems[itemIndex].copyWith(
+          viewed: true,
+        );
 
         final allViewed = updatedItems.every((item) => item.viewed);
         _storyGroups[groupIndex] = group.copyWith(
@@ -131,10 +132,14 @@ class StoriesProvider extends ChangeNotifier {
     try {
       final success = await _repository.deleteStory(storyId);
       if (success) {
-        final groupIndex = _storyGroups.indexWhere((g) => g.creatorId == creatorId);
+        final groupIndex = _storyGroups.indexWhere(
+          (g) => g.creatorId == creatorId,
+        );
         if (groupIndex != -1) {
           final group = _storyGroups[groupIndex];
-          final updatedItems = group.items.where((i) => i.id != storyId).toList();
+          final updatedItems = group.items
+              .where((i) => i.id != storyId)
+              .toList();
           if (updatedItems.isEmpty) {
             _storyGroups.removeAt(groupIndex);
           } else {
@@ -153,5 +158,12 @@ class StoriesProvider extends ChangeNotifier {
       notifyListeners();
       rethrow;
     }
+  }
+
+  void removeUserStories(String userId) {
+    if (userId.isEmpty) return;
+    final oldLength = _storyGroups.length;
+    _storyGroups.removeWhere((group) => group.creatorId == userId);
+    if (_storyGroups.length != oldLength) notifyListeners();
   }
 }

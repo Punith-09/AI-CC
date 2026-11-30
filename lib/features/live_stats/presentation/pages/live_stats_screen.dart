@@ -80,7 +80,7 @@ class _LiveStatsScreenState extends State<LiveStatsScreen> {
           ),
           actions: [
             Consumer<LiveStatsProvider>(
-              builder: (_, p, __) => IconButton(
+              builder: (_, p, _) => IconButton(
                 icon: Icon(Icons.refresh_rounded, color: titleColor, size: 22),
                 onPressed: p.isLoading ? null : () => p.fetchStats(),
                 tooltip: 'Refresh',
@@ -282,7 +282,7 @@ class _LiveStatsScreenState extends State<LiveStatsScreen> {
                     ...stats.auditions.byCraft.expand((nc) => [
                           _StatCard(
                             value: _fmt(nc.count),
-                            label: '${nc.name}',
+                            label: nc.name,
                             description:
                                 'Auditions in the ${nc.name} category.',
                             isDark: isDark,

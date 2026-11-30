@@ -82,13 +82,13 @@ class PortfolioCard extends StatelessWidget {
                   Image.network(
                     cleanUrl,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, _e) => buildPhotoPlaceholder(),
+                    errorBuilder: (_, _, e) => buildPhotoPlaceholder(),
                   )
                 else if (isAsset)
                   Image.asset(
                     cleanUrl,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, _e) => buildPhotoPlaceholder(),
+                    errorBuilder: (_, _, e) => buildPhotoPlaceholder(),
                   )
                 else
                   buildPhotoPlaceholder(),
@@ -196,4 +196,4 @@ class PortfolioCard extends StatelessWidget {
     );
   }
 }
-
+

@@ -87,9 +87,15 @@ class MessagesProvider extends ChangeNotifier {
     final numVal = int.tryParse(clean);
     if (numVal != null) {
       if (numVal > 1000000000000) {
-        return DateTime.fromMillisecondsSinceEpoch(numVal, isUtc: true).toLocal();
+        return DateTime.fromMillisecondsSinceEpoch(
+          numVal,
+          isUtc: true,
+        ).toLocal();
       } else if (numVal > 1000000000) {
-        return DateTime.fromMillisecondsSinceEpoch(numVal * 1000, isUtc: true).toLocal();
+        return DateTime.fromMillisecondsSinceEpoch(
+          numVal * 1000,
+          isUtc: true,
+        ).toLocal();
       }
     }
 
@@ -97,7 +103,8 @@ class MessagesProvider extends ChangeNotifier {
       if (clean.endsWith('Z') || clean.endsWith('z') || clean.contains('+')) {
         return DateTime.parse(clean).toLocal();
       }
-      if (clean.contains('T') && clean.substring(clean.indexOf('T')).contains('-')) {
+      if (clean.contains('T') &&
+          clean.substring(clean.indexOf('T')).contains('-')) {
         return DateTime.parse(clean).toLocal();
       }
       if (clean.contains('T')) {
@@ -107,7 +114,9 @@ class MessagesProvider extends ChangeNotifier {
       if (parsed != null) return parsed.isUtc ? parsed.toLocal() : parsed;
     } catch (_) {}
 
-    final timeMatch = RegExp(r'(\d{1,2}):(\d{2})\s*(AM|PM|am|pm)?').firstMatch(clean);
+    final timeMatch = RegExp(
+      r'(\d{1,2}):(\d{2})\s*(AM|PM|am|pm)?',
+    ).firstMatch(clean);
     if (timeMatch != null) {
       int hour = int.parse(timeMatch.group(1)!);
       final minute = int.parse(timeMatch.group(2)!);
@@ -141,7 +150,9 @@ class MessagesProvider extends ChangeNotifier {
       for (var chat in result) {
         if (_unreadChatIds.contains(chat.id)) {
           // Explicitly unread
-          chat = chat.copyWith(unreadCount: chat.unreadCount > 0 ? chat.unreadCount : 1);
+          chat = chat.copyWith(
+            unreadCount: chat.unreadCount > 0 ? chat.unreadCount : 1,
+          );
         } else if (_readChatIds.contains(chat.id)) {
           // Previously read — check if lastMessage has changed
           final lastReadText = _lastReadMessages[chat.id];
@@ -273,15 +284,17 @@ class MessagesProvider extends ChangeNotifier {
       final msgs = List<MessageModel>.from(_messages[chatId] ?? []);
       final tempIdx = msgs.indexWhere((m) => m.id == tempId);
       if (tempIdx != -1) {
-        msgs[tempIdx] = result.isMe ? result : MessageModel(
-          id: result.id,
-          chatId: result.chatId,
-          senderId: result.senderId,
-          content: result.content,
-          createdAt: result.createdAt,
-          isMe: true,
-          isRead: result.isRead,
-        );
+        msgs[tempIdx] = result.isMe
+            ? result
+            : MessageModel(
+                id: result.id,
+                chatId: result.chatId,
+                senderId: result.senderId,
+                content: result.content,
+                createdAt: result.createdAt,
+                isMe: true,
+                isRead: result.isRead,
+              );
       } else {
         msgs.add(result);
       }
@@ -293,7 +306,9 @@ class MessagesProvider extends ChangeNotifier {
         final old = _chats[curIdx];
         final updated = old.copyWith(
           lastMessage: text.trim(),
-          lastMessageAt: result.createdAt.isNotEmpty ? result.createdAt : nowIso,
+          lastMessageAt: result.createdAt.isNotEmpty
+              ? result.createdAt
+              : nowIso,
           unreadCount: 0,
         );
         _chats.removeAt(curIdx);
@@ -391,6 +406,25 @@ class MessagesProvider extends ChangeNotifier {
   void clearError() {
     _errorMessage = null;
     notifyListeners();
+  }
+
+  void removeChatsForParticipant(String participantId) {
+    if (participantId.isEmpty) return;
+    final chatIds = _chats
+        .where((chat) => chat.participantId == participantId)
+        .map((chat) => chat.id)
+        .toList();
+    _chats.removeWhere((chat) => chat.participantId == participantId);
+    for (final chatId in chatIds) {
+      _messages.remove(chatId);
+      _readChatIds.remove(chatId);
+      _unreadChatIds.remove(chatId);
+      _lastReadMessages.remove(chatId);
+    }
+    if (chatIds.isNotEmpty) {
+      _saveLocalReadStates();
+      notifyListeners();
+    }
   }
 
   // =========================================================

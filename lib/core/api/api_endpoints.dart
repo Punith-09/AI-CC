@@ -2,19 +2,18 @@ class ApiEndpoints {
   ApiEndpoints._();
 
   static String get baseUrl {
-    // return 'http://localhost:3000';
-    // return 'http://10.0.2.2:3000';
     return 'http://54.79.238.124';
+    // return 'http://10.0.2.2:3000';
     // return 'https://casting-be-1.onrender.com/';
     // return 'https://enrolled-plastic-sub-minerals.trycloudflare.com';
   }
 
   // ── OTP auth endpoints ──────────────────────────────────────
-  static const String otpSend       = '/auth/otp/send';
-  static const String otpResend     = '/auth/otp/resend';
-  static const String otpVerify     = '/auth/otp/verify';
-  static const String otpSignup     = '/auth/otp/signup';
-  static const String otpLinkSend   = '/auth/otp/link/send';
+  static const String otpSend = '/auth/otp/send';
+  static const String otpResend = '/auth/otp/resend';
+  static const String otpVerify = '/auth/otp/verify';
+  static const String otpSignup = '/auth/otp/signup';
+  static const String otpLinkSend = '/auth/otp/link/send';
   static const String otpLinkVerify = '/auth/otp/link/verify';
 
   static const String login = '/auth/login';
@@ -27,9 +26,12 @@ class ApiEndpoints {
   static const String exploreUsers = '/users/explore';
   static const String profileMe = '/profile/me';
   static const String profileCompletion = '/profile/me/completion';
+  static const String reports = '/reports';
+  static const String blockedUsers = '/users/blocked';
 
   static String userProfile(String id) => '/users/$id';
   static String followUser(String id) => '/users/$id/follow';
+  static String blockUser(String id) => '/users/$id/block';
   static const String auditions = "/auditions";
   static const String myPostedAuditions = "/auditions/my-posted";
   static String auditionDetail(String id) => "/auditions/$id";
@@ -38,7 +40,8 @@ class ApiEndpoints {
 
   static const String myApplications = "/applications/me";
   static String withdrawApplication(String id) => "/applications/$id";
-  static String updateApplicationStatus(String id) => "/applications/$id/status";
+  static String updateApplicationStatus(String id) =>
+      "/applications/$id/status";
 
   static const String mediaUpload = "/media/upload";
   static const String photos = "/photos";
@@ -51,7 +54,8 @@ class ApiEndpoints {
   static String deleteVideo(String id) => "/videos/$id";
   static String viewVideo(String id) => "/videos/$id/view";
   static String videoComments(String id) => "/videos/$id/comments";
-  static String likeComment(String commentId) => "/videos/comments/$commentId/like";
+  static String likeComment(String commentId) =>
+      "/videos/comments/$commentId/like";
 
   // Rewrites any relative URLs or localhost:3000 URLs returned by the backend to the base URL.
   static String formatMediaUrl(String url) {
@@ -78,7 +82,9 @@ class ApiEndpoints {
     // Optimize Cloudinary video URLs
     if (formatted.contains('/video/upload/')) {
       final uploadIndex = formatted.indexOf('/video/upload/');
-      final afterUpload = formatted.substring(uploadIndex + '/video/upload/'.length);
+      final afterUpload = formatted.substring(
+        uploadIndex + '/video/upload/'.length,
+      );
       // Avoid re-injecting if already transformed
       if (!afterUpload.startsWith('q_') &&
           !afterUpload.startsWith('w_') &&
@@ -106,7 +112,9 @@ class ApiEndpoints {
     // Optimize Cloudinary video URLs
     if (formatted.contains('/video/upload/')) {
       final uploadIndex = formatted.indexOf('/video/upload/');
-      final afterUpload = formatted.substring(uploadIndex + '/video/upload/'.length);
+      final afterUpload = formatted.substring(
+        uploadIndex + '/video/upload/'.length,
+      );
       // Avoid re-injecting if already transformed
       if (!afterUpload.startsWith('q_') &&
           !afterUpload.startsWith('w_') &&
@@ -125,11 +133,6 @@ class ApiEndpoints {
   static const String chats = "/chats";
   static String startChat(String userId) => "/chats/start/$userId";
   static String chatMessages(String chatId) => "/chats/$chatId/messages";
-
-  static const String paymentPlans = "/payments/plans";
-  static const String paymentCheckout = "/payments/checkout";
-  static const String paymentVerify = "/payments/verify";
-  static const String subscriptionsMe = "/subscriptions/me";
 
   static const String stories = "/stories";
   static const String storiesFeed = "/stories/feed";

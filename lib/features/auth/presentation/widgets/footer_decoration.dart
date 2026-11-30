@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class FooterDecoration extends StatelessWidget {
-  const FooterDecoration();
+  const FooterDecoration({super.key});
 
   @override
   Widget build(BuildContext context) {

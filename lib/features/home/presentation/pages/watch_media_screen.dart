@@ -23,6 +23,8 @@ import '../../data/models/comment_model.dart';
 import '../../data/models/feed_post_model.dart';
 import '../../data/repository/home_repository.dart';
 import '../providers/home_feed_provider.dart';
+import '../../../safety/data/models/safety_models.dart';
+import '../../../safety/presentation/widgets/safety_actions.dart';
 
 class WatchMediaScreen extends StatefulWidget {
   final FeedPostModel post;
@@ -107,7 +109,9 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
         // Skip if a follow toggle is already in-flight
         if (profileProvider.isFollowLoading(creatorId)) return;
         try {
-          final profile = await sl<ProfileRepository>().getUserProfile(creatorId);
+          final profile = await sl<ProfileRepository>().getUserProfile(
+            creatorId,
+          );
           if (!mounted) return;
           profileProvider.recordFollowing(creatorId, profile.following);
         } catch (_) {}
@@ -155,14 +159,18 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
       _videoController = controller;
 
       await controller.initialize();
-      debugPrint('[VIDEO_TIMING] video_id=$videoId '
-          'initialize_ms=${timer.elapsedMilliseconds}');
+      debugPrint(
+        '[VIDEO_TIMING] video_id=$videoId '
+        'initialize_ms=${timer.elapsedMilliseconds}',
+      );
 
       void listener() {
         final value = controller.value;
         if (value.position > Duration.zero && !value.isBuffering) {
-          debugPrint('[VIDEO_TIMING] video_id=$videoId '
-              'playing_ms=${timer.elapsedMilliseconds}');
+          debugPrint(
+            '[VIDEO_TIMING] video_id=$videoId '
+            'playing_ms=${timer.elapsedMilliseconds}',
+          );
           controller.removeListener(listener);
           if (_timingListener == listener) {
             _timingListener = null;
@@ -188,8 +196,10 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
         _scheduleHideControls();
       }
     } catch (error) {
-      debugPrint('[VIDEO_TIMING] video_id=$videoId '
-          'player_failed_ms=${timer.elapsedMilliseconds} error=$error');
+      debugPrint(
+        '[VIDEO_TIMING] video_id=$videoId '
+        'player_failed_ms=${timer.elapsedMilliseconds} error=$error',
+      );
       if (mounted) {
         setState(() {
           _isVideoLoading = false;
@@ -296,7 +306,8 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
 
       final finalComment = newComment.copyWith(
         userId: newComment.userId.isNotEmpty ? newComment.userId : myId,
-        username: (newComment.username.isNotEmpty &&
+        username:
+            (newComment.username.isNotEmpty &&
                 newComment.username != 'Artist' &&
                 newComment.username != 'User')
             ? newComment.username
@@ -304,7 +315,8 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
         profileImage: newComment.profileImage.isNotEmpty
             ? newComment.profileImage
             : myPic,
-        createdAt: (newComment.createdAt != null && newComment.createdAt!.isNotEmpty)
+        createdAt:
+            (newComment.createdAt != null && newComment.createdAt!.isNotEmpty)
             ? newComment.createdAt
             : nowIso,
       );
@@ -316,7 +328,10 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
           _isPostingComment = false;
         });
         try {
-          context.read<HomeFeedProvider>().updateCommentsCount(_post.id, _comments.length);
+          context.read<HomeFeedProvider>().updateCommentsCount(
+            _post.id,
+            _comments.length,
+          );
         } catch (_) {}
       }
     } catch (e) {
@@ -343,7 +358,10 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
   // ACTIONS (LIKE, FOLLOW, MESSAGE, SHARE)
   // =========================================================
 
-  void _syncLikeAcrossProviders({required bool liked, required int likesCount}) {
+  void _syncLikeAcrossProviders({
+    required bool liked,
+    required int likesCount,
+  }) {
     if (_post.id.isEmpty) return;
     try {
       context.read<HomeFeedProvider>().syncPostLike(
@@ -406,8 +424,13 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
       );
 
       if (mounted && res.isNotEmpty) {
-        final serverLiked = res['liked'] as bool? ?? (res['data'] is Map ? res['data']['liked'] as bool? : null);
-        final dynamic rawServerLikes = res['likesCount'] ?? res['data']?['likesCount'] ?? (res['likes'] is List ? (res['likes'] as List).length : null);
+        final serverLiked =
+            res['liked'] as bool? ??
+            (res['data'] is Map ? res['data']['liked'] as bool? : null);
+        final dynamic rawServerLikes =
+            res['likesCount'] ??
+            res['data']?['likesCount'] ??
+            (res['likes'] is List ? (res['likes'] as List).length : null);
         int? serverLikesCount;
         if (rawServerLikes is int) {
           serverLikesCount = rawServerLikes;
@@ -421,10 +444,7 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
           final finalLiked = serverLiked ?? isLiked;
           final finalCount = serverLikesCount ?? likesCount;
           setState(() {
-            _post = _post.copyWith(
-              liked: finalLiked,
-              likesCount: finalCount,
-            );
+            _post = _post.copyWith(liked: finalLiked, likesCount: finalCount);
           });
           _syncLikeAcrossProviders(liked: finalLiked, likesCount: finalCount);
         }
@@ -473,9 +493,11 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(isNowFollowing
-                ? 'Following ${_post.creatorName}'
-                : 'Unfollowed ${_post.creatorName}'),
+            content: Text(
+              isNowFollowing
+                  ? 'Following ${_post.creatorName}'
+                  : 'Unfollowed ${_post.creatorName}',
+            ),
             duration: const Duration(seconds: 2),
             backgroundColor: AppColors.primary,
           ),
@@ -512,9 +534,15 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
       if (chat != null) {
         final enrichedChat = chat.copyWith(
           participantId: targetId,
-          participantName: chat.participantName.isNotEmpty ? chat.participantName : _post.creatorName,
-          participantAvatar: chat.participantAvatar.isNotEmpty ? chat.participantAvatar : (_post.creatorPic ?? ''),
-          participantRole: chat.participantRole.isNotEmpty ? chat.participantRole : (_post.creatorCategory ?? 'Artist'),
+          participantName: chat.participantName.isNotEmpty
+              ? chat.participantName
+              : _post.creatorName,
+          participantAvatar: chat.participantAvatar.isNotEmpty
+              ? chat.participantAvatar
+              : (_post.creatorPic ?? ''),
+          participantRole: chat.participantRole.isNotEmpty
+              ? chat.participantRole
+              : (_post.creatorCategory ?? 'Artist'),
         );
         router.push(AppRoutes.chat, extra: enrichedChat);
       } else {
@@ -650,11 +678,7 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
                 Text(
                   'Are you sure you want to delete this post? This action cannot be undone.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: subColor,
-                    fontSize: 14,
-                    height: 1.4,
-                  ),
+                  style: TextStyle(color: subColor, fontSize: 14, height: 1.4),
                 ),
                 const SizedBox(height: 24),
                 Row(
@@ -664,7 +688,9 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
                         onPressed: () => Navigator.of(dialogContext).pop(false),
                         style: OutlinedButton.styleFrom(
                           side: BorderSide(
-                            color: isDark ? Colors.white24 : const Color(0xFFCBD5E1),
+                            color: isDark
+                                ? Colors.white24
+                                : const Color(0xFFCBD5E1),
                           ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -812,7 +838,8 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
             ),
 
             // Fixed bottom comment bar on Mobile
-            if (!isDesktop) _buildBottomCommentBar(isDesktop: false, isDark: isDark),
+            if (!isDesktop)
+              _buildBottomCommentBar(isDesktop: false, isDark: isDark),
           ],
         ),
       ),
@@ -847,7 +874,9 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
                         child: Container(
                           decoration: BoxDecoration(
                             border: Border.all(
-                              color: isDark ? AppColors.darkBorder : const Color(0xFFE2E8F0),
+                              color: isDark
+                                  ? AppColors.darkBorder
+                                  : const Color(0xFFE2E8F0),
                             ),
                             borderRadius: BorderRadius.circular(16),
                           ),
@@ -863,11 +892,15 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
                           color: isDark ? AppColors.darkCard : Colors.white,
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
-                            color: isDark ? AppColors.darkBorder : const Color(0xFFE2E8F0),
+                            color: isDark
+                                ? AppColors.darkBorder
+                                : const Color(0xFFE2E8F0),
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.03),
+                              color: Colors.black.withValues(
+                                alpha: isDark ? 0.2 : 0.03,
+                              ),
                               blurRadius: 10,
                               offset: const Offset(0, 2),
                             ),
@@ -876,7 +909,10 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            _buildTitleAndDescription(isDesktop: true, isDark: isDark),
+                            _buildTitleAndDescription(
+                              isDesktop: true,
+                              isDark: isDark,
+                            ),
                             const SizedBox(height: 16),
                             _buildStatsRow(isDark: isDark),
                             const SizedBox(height: 12),
@@ -901,11 +937,15 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
                     color: isDark ? AppColors.darkCard : Colors.white,
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
-                      color: isDark ? AppColors.darkBorder : const Color(0xFFE2E8F0),
+                      color: isDark
+                          ? AppColors.darkBorder
+                          : const Color(0xFFE2E8F0),
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
+                        color: Colors.black.withValues(
+                          alpha: isDark ? 0.2 : 0.04,
+                        ),
                         blurRadius: 12,
                         offset: const Offset(0, 4),
                       ),
@@ -915,13 +955,21 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
                     children: [
                       // Creator Header Card
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-                        child: _buildCreatorRow(isDesktop: true, isDark: isDark),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 16,
+                        ),
+                        child: _buildCreatorRow(
+                          isDesktop: true,
+                          isDark: isDark,
+                        ),
                       ),
 
                       Divider(
                         height: 1,
-                        color: isDark ? AppColors.darkDivider : const Color(0xFFE2E8F0),
+                        color: isDark
+                            ? AppColors.darkDivider
+                            : const Color(0xFFE2E8F0),
                       ),
 
                       // Comments List Header & Body
@@ -932,7 +980,9 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
                             Text(
                               'Comments (${_comments.length})',
                               style: GoogleFonts.poppins(
-                                color: isDark ? AppColors.darkText : const Color(0xFF111827),
+                                color: isDark
+                                    ? AppColors.darkText
+                                    : const Color(0xFF111827),
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -954,19 +1004,27 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
                                 ),
                               )
                             : _comments.isEmpty
-                                ? _buildEmptyComments(isDark: isDark)
-                                : ListView.separated(
-                                    controller: _desktopCommentsScrollController,
-                                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                                    itemCount: _comments.length,
-                                    separatorBuilder: (_, index) => Divider(
-                                      height: 18,
-                                      color: isDark ? AppColors.darkDivider : const Color(0xFFF1F5F9),
-                                    ),
-                                    itemBuilder: (context, index) {
-                                      return _buildCommentTile(_comments[index], isDark: isDark);
-                                    },
-                                  ),
+                            ? _buildEmptyComments(isDark: isDark)
+                            : ListView.separated(
+                                controller: _desktopCommentsScrollController,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 8,
+                                ),
+                                itemCount: _comments.length,
+                                separatorBuilder: (_, index) => Divider(
+                                  height: 18,
+                                  color: isDark
+                                      ? AppColors.darkDivider
+                                      : const Color(0xFFF1F5F9),
+                                ),
+                                itemBuilder: (context, index) {
+                                  return _buildCommentTile(
+                                    _comments[index],
+                                    isDark: isDark,
+                                  );
+                                },
+                              ),
                       ),
 
                       // Fixed Bottom Comment Input inside Right Card
@@ -1071,14 +1129,18 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
                 children: [
                   Icon(
                     Icons.arrow_back,
-                    color: isDark ? AppColors.darkText : const Color(0xFF111827),
+                    color: isDark
+                        ? AppColors.darkText
+                        : const Color(0xFF111827),
                     size: 20,
                   ),
                   const SizedBox(width: 6),
                   Text(
                     isDesktop ? 'Back to Feed' : 'Back',
                     style: GoogleFonts.poppins(
-                      color: isDark ? AppColors.darkText : const Color(0xFF111827),
+                      color: isDark
+                          ? AppColors.darkText
+                          : const Color(0xFF111827),
                       fontSize: 14.5,
                       fontWeight: FontWeight.w600,
                     ),
@@ -1096,7 +1158,9 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
                 child: Text(
                   _post.isVideo ? 'Watch Video' : 'View Photo',
                   style: GoogleFonts.poppins(
-                    color: isDark ? AppColors.darkText : const Color(0xFF111827),
+                    color: isDark
+                        ? AppColors.darkText
+                        : const Color(0xFF111827),
                     fontSize: 16.5,
                     fontWeight: FontWeight.w700,
                   ),
@@ -1142,7 +1206,9 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
               _buildThumbnail(),
 
             // Buffering Spinner
-            if (_isVideoLoading || (_isVideoInitialized && _videoController?.value.isBuffering == true))
+            if (_isVideoLoading ||
+                (_isVideoInitialized &&
+                    _videoController?.value.isBuffering == true))
               Container(
                 color: Colors.black.withValues(alpha: 0.35),
                 child: const Center(
@@ -1190,11 +1256,17 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
                         ),
                         const SizedBox(height: 10),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 5,
+                          ),
                           decoration: BoxDecoration(
                             color: Colors.black.withValues(alpha: 0.65),
                             borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: Colors.white24, width: 0.8),
+                            border: Border.all(
+                              color: Colors.white24,
+                              width: 0.8,
+                            ),
                           ),
                           child: Text(
                             'Tap to Play/Pause',
@@ -1219,14 +1291,26 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.error_outline_rounded, color: Colors.redAccent, size: 36),
+                      const Icon(
+                        Icons.error_outline_rounded,
+                        color: Colors.redAccent,
+                        size: 36,
+                      ),
                       const SizedBox(height: 8),
-                      const Text('Unable to play video', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                      const Text(
+                        'Unable to play video',
+                        style: TextStyle(color: Colors.white70, fontSize: 13),
+                      ),
                       const SizedBox(height: 10),
                       ElevatedButton(
                         onPressed: _initializeVideo,
-                        style: ElevatedButton.styleFrom(backgroundColor: AppColors.buttonPrimary),
-                        child: const Text('Retry', style: TextStyle(color: Colors.white)),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.buttonPrimary,
+                        ),
+                        child: const Text(
+                          'Retry',
+                          style: TextStyle(color: Colors.white),
+                        ),
                       ),
                     ],
                   ),
@@ -1259,7 +1343,11 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
               errorWidget: (context, url, error) => SizedBox(
                 height: isDesktop ? 300 : 240,
                 child: const Center(
-                  child: Icon(LucideIcons.image, color: Colors.white38, size: 48),
+                  child: Icon(
+                    LucideIcons.image,
+                    color: Colors.white38,
+                    size: 48,
+                  ),
                 ),
               ),
             )
@@ -1280,7 +1368,9 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
         );
       }
     }
-    final thumbUrl = ApiEndpoints.formatMediaUrl(_post.thumbnailUrl ?? _post.mediaUrl);
+    final thumbUrl = ApiEndpoints.formatMediaUrl(
+      _post.thumbnailUrl ?? _post.mediaUrl,
+    );
     if (thumbUrl.startsWith('http')) {
       return CachedNetworkImage(
         imageUrl: thumbUrl,
@@ -1335,11 +1425,15 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
                     children: [
                       Flexible(
                         child: Text(
-                          _post.creatorName.isNotEmpty ? _post.creatorName : 'Creator',
+                          _post.creatorName.isNotEmpty
+                              ? _post.creatorName
+                              : 'Creator',
                           style: GoogleFonts.poppins(
                             fontSize: 15.5,
                             fontWeight: FontWeight.w700,
-                            color: isDark ? AppColors.darkText : const Color(0xFF111827),
+                            color: isDark
+                                ? AppColors.darkText
+                                : const Color(0xFF111827),
                           ),
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -1352,12 +1446,15 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    _post.creatorCategory != null && _post.creatorCategory!.isNotEmpty
+                    _post.creatorCategory != null &&
+                            _post.creatorCategory!.isNotEmpty
                         ? _post.creatorCategory!
                         : (_post.isVideo ? 'Actor' : 'Artist'),
                     style: GoogleFonts.poppins(
                       fontSize: 12.5,
-                      color: isDark ? AppColors.darkTextSecondary : const Color(0xFF64748B),
+                      color: isDark
+                          ? AppColors.darkTextSecondary
+                          : const Color(0xFF64748B),
                       fontWeight: FontWeight.w400,
                     ),
                   ),
@@ -1373,15 +1470,22 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
               onTap: _toggleFollow,
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 7,
+                ),
                 decoration: BoxDecoration(
                   color: isFollowing
-                      ? (isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9))
+                      ? (isDark
+                            ? const Color(0xFF1E293B)
+                            : const Color(0xFFF1F5F9))
                       : AppColors.buttonPrimary,
                   borderRadius: BorderRadius.circular(20),
                   border: isFollowing
                       ? Border.all(
-                          color: isDark ? const Color(0xFF334155) : const Color(0xFFCBD5E1),
+                          color: isDark
+                              ? const Color(0xFF334155)
+                              : const Color(0xFFCBD5E1),
                           width: 1,
                         )
                       : null,
@@ -1390,13 +1494,18 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
                     ? const SizedBox(
                         width: 14,
                         height: 14,
-                        child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2,
+                        ),
                       )
                     : Text(
                         isFollowing ? 'Following' : 'Follow',
                         style: GoogleFonts.poppins(
                           color: isFollowing
-                              ? (isDark ? const Color(0xFFE2E8F0) : const Color(0xFF334155))
+                              ? (isDark
+                                    ? const Color(0xFFE2E8F0)
+                                    : const Color(0xFF334155))
                               : Colors.white,
                           fontSize: 12.5,
                           fontWeight: FontWeight.w600,
@@ -1411,19 +1520,26 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
             GestureDetector(
               onTap: _messageCreator,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 7,
+                ),
                 decoration: BoxDecoration(
                   color: isDark ? AppColors.darkSurface : Colors.white,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: isDark ? AppColors.darkBorder : const Color(0xFFCBD5E1),
+                    color: isDark
+                        ? AppColors.darkBorder
+                        : const Color(0xFFCBD5E1),
                     width: 1,
                   ),
                 ),
                 child: Text(
                   'Message',
                   style: GoogleFonts.poppins(
-                    color: isDark ? AppColors.darkText : const Color(0xFF1E293B),
+                    color: isDark
+                        ? AppColors.darkText
+                        : const Color(0xFF1E293B),
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
                   ),
@@ -1432,12 +1548,15 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
             ),
           ],
 
-          // 3-dot delete menu – visible only to the post owner
-          if (_isCurrentUser)
+          // The post owner can delete; other users can report or block.
+          if (_isCurrentUser ||
+              (_post.creatorId != null && _post.creatorId!.isNotEmpty))
             PopupMenuButton<String>(
               icon: Icon(
                 Icons.more_vert,
-                color: isDark ? AppColors.darkTextSecondary : const Color(0xFF64748B),
+                color: isDark
+                    ? AppColors.darkTextSecondary
+                    : const Color(0xFF64748B),
                 size: 22,
               ),
               offset: const Offset(0, 40),
@@ -1452,32 +1571,60 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
               onSelected: (value) {
                 if (value == 'delete') {
                   _handleDeletePost();
+                } else if (value == 'report') {
+                  SafetyActions.report(
+                    context,
+                    targetType: ReportTargetType.post,
+                    targetId: _post.id,
+                  );
+                } else if (value == 'block' && _post.creatorId != null) {
+                  SafetyActions.block(
+                    context,
+                    userId: _post.creatorId!,
+                    displayName: _post.creatorName,
+                    onBlocked: () {
+                      if (mounted) context.pop();
+                    },
+                  );
                 }
               },
               itemBuilder: (context) => [
-                PopupMenuItem<String>(
-                  value: 'delete',
-                  height: 44,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.delete_outline_rounded,
-                        color: AppColors.primary,
-                        size: 18,
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        'Delete',
-                        style: TextStyle(
-                          color: AppColors.danger,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 14,
+                if (_isCurrentUser)
+                  PopupMenuItem<String>(
+                    value: 'delete',
+                    height: 44,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.delete_outline_rounded,
+                          color: AppColors.primary,
+                          size: 18,
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 8),
+                        Text(
+                          'Delete',
+                          style: TextStyle(
+                            color: AppColors.danger,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
+                if (!_isCurrentUser && _post.id.isNotEmpty)
+                  const PopupMenuItem<String>(
+                    value: 'report',
+                    child: Text('Report'),
+                  ),
+                if (!_isCurrentUser &&
+                    _post.creatorId != null &&
+                    _post.creatorId!.isNotEmpty)
+                  const PopupMenuItem<String>(
+                    value: 'block',
+                    child: Text('Block user'),
+                  ),
               ],
             ),
         ],
@@ -1489,7 +1636,10 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
   // TITLE & DESCRIPTION
   // =========================================================
 
-  Widget _buildTitleAndDescription({required bool isDesktop, required bool isDark}) {
+  Widget _buildTitleAndDescription({
+    required bool isDesktop,
+    required bool isDark,
+  }) {
     final title = _post.title;
     final desc = _post.description;
 
@@ -1513,7 +1663,9 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
               desc,
               style: GoogleFonts.poppins(
                 fontSize: 14,
-                color: isDark ? AppColors.darkTextSecondary : const Color(0xFF4B5563),
+                color: isDark
+                    ? AppColors.darkTextSecondary
+                    : const Color(0xFF4B5563),
                 height: 1.45,
               ),
             ),
@@ -1547,13 +1699,17 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
                   Icon(
                     LucideIcons.eye,
                     size: 16,
-                    color: isDark ? AppColors.darkTextSecondary : const Color(0xFF64748B),
+                    color: isDark
+                        ? AppColors.darkTextSecondary
+                        : const Color(0xFF64748B),
                   ),
                   const SizedBox(width: 6),
                   Text(
                     '${_post.viewsCount} views',
                     style: GoogleFonts.poppins(
-                      color: isDark ? AppColors.darkTextSecondary : const Color(0xFF64748B),
+                      color: isDark
+                          ? AppColors.darkTextSecondary
+                          : const Color(0xFF64748B),
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
                     ),
@@ -1576,7 +1732,9 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
                       '${_post.likesCount} likes',
                       key: ValueKey(_post.likesCount),
                       style: GoogleFonts.poppins(
-                        color: isDark ? AppColors.darkText : const Color(0xFF1F2937),
+                        color: isDark
+                            ? AppColors.darkText
+                            : const Color(0xFF1F2937),
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                       ),
@@ -1597,7 +1755,9 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
 
   Widget _buildActionButtonsRow({required bool isDark}) {
     final isLiked = _post.liked;
-    final actionColor = isDark ? AppColors.darkTextSecondary : const Color(0xFF4B5563);
+    final actionColor = isDark
+        ? AppColors.darkTextSecondary
+        : const Color(0xFF4B5563);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -1615,7 +1775,8 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
                 children: [
                   AnimatedSwitcher(
                     duration: const Duration(milliseconds: 200),
-                    transitionBuilder: (child, anim) => ScaleTransition(scale: anim, child: child),
+                    transitionBuilder: (child, anim) =>
+                        ScaleTransition(scale: anim, child: child),
                     child: Icon(
                       isLiked ? Icons.favorite : Icons.favorite_border,
                       key: ValueKey(isLiked),
@@ -1655,11 +1816,7 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    LucideIcons.messageSquare,
-                    color: actionColor,
-                    size: 22,
-                  ),
+                  Icon(LucideIcons.messageSquare, color: actionColor, size: 22),
                   const SizedBox(height: 4),
                   Text(
                     'Comment',
@@ -1688,11 +1845,7 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    LucideIcons.share2,
-                    color: actionColor,
-                    size: 22,
-                  ),
+                  Icon(LucideIcons.share2, color: actionColor, size: 22),
                   const SizedBox(height: 4),
                   Text(
                     'Share',
@@ -1715,7 +1868,10 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
   // COMMENTS SECTION (Mobile)
   // =========================================================
 
-  Widget _buildCommentsSection({required bool isDesktop, required bool isDark}) {
+  Widget _buildCommentsSection({
+    required bool isDesktop,
+    required bool isDark,
+  }) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
@@ -1783,7 +1939,9 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
             Text(
               'No comments yet.',
               style: GoogleFonts.poppins(
-                color: isDark ? AppColors.darkTextSecondary : const Color(0xFF64748B),
+                color: isDark
+                    ? AppColors.darkTextSecondary
+                    : const Color(0xFF64748B),
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
               ),
@@ -1792,7 +1950,9 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
             Text(
               'Be the first to share your thoughts!',
               style: GoogleFonts.poppins(
-                color: isDark ? AppColors.darkTextSecondary.withValues(alpha: 0.6) : const Color(0xFF94A3B8),
+                color: isDark
+                    ? AppColors.darkTextSecondary.withValues(alpha: 0.6)
+                    : const Color(0xFF94A3B8),
                 fontSize: 12,
               ),
             ),
@@ -1822,7 +1982,9 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
                   Text(
                     comment.username,
                     style: GoogleFonts.poppins(
-                      color: isDark ? AppColors.darkText : const Color(0xFF111827),
+                      color: isDark
+                          ? AppColors.darkText
+                          : const Color(0xFF111827),
                       fontSize: 13.5,
                       fontWeight: FontWeight.w600,
                     ),
@@ -1831,7 +1993,9 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
                   Text(
                     comment.timeAgo,
                     style: GoogleFonts.poppins(
-                      color: isDark ? AppColors.darkTextSecondary : const Color(0xFF94A3B8),
+                      color: isDark
+                          ? AppColors.darkTextSecondary
+                          : const Color(0xFF94A3B8),
                       fontSize: 11,
                     ),
                   ),
@@ -1841,7 +2005,9 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
               Text(
                 comment.comment,
                 style: GoogleFonts.poppins(
-                  color: isDark ? const Color(0xFFE2E8F0) : const Color(0xFF334155),
+                  color: isDark
+                      ? const Color(0xFFE2E8F0)
+                      : const Color(0xFF334155),
                   fontSize: 13,
                   height: 1.35,
                 ),
@@ -1853,11 +2019,16 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
           onPressed: () async {
             try {
               final newLiked = !comment.isLiked;
-              final newLikes = newLiked ? comment.likes + 1 : (comment.likes > 0 ? comment.likes - 1 : 0);
+              final newLikes = newLiked
+                  ? comment.likes + 1
+                  : (comment.likes > 0 ? comment.likes - 1 : 0);
               setState(() {
                 final idx = _comments.indexWhere((c) => c.id == comment.id);
                 if (idx != -1) {
-                  _comments[idx] = comment.copyWith(isLiked: newLiked, likes: newLikes);
+                  _comments[idx] = comment.copyWith(
+                    isLiked: newLiked,
+                    likes: newLikes,
+                  );
                 }
               });
               await sl<HomeRepository>().toggleCommentLike(comment.id);
@@ -1879,7 +2050,10 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
   // BOTTOM COMMENT BAR
   // =========================================================
 
-  Widget _buildBottomCommentBar({required bool isDesktop, required bool isDark}) {
+  Widget _buildBottomCommentBar({
+    required bool isDesktop,
+    required bool isDark,
+  }) {
     return Container(
       padding: EdgeInsets.only(
         left: 16,
@@ -1918,11 +2092,15 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
               decoration: InputDecoration(
                 hintText: 'Add a comment...',
                 hintStyle: GoogleFonts.poppins(
-                  color: isDark ? AppColors.darkTextSecondary : const Color(0xFF94A3B8),
+                  color: isDark
+                      ? AppColors.darkTextSecondary
+                      : const Color(0xFF94A3B8),
                   fontSize: 14,
                 ),
                 filled: true,
-                fillColor: isDark ? AppColors.darkSurface : const Color(0xFFF8FAFC),
+                fillColor: isDark
+                    ? AppColors.darkSurface
+                    : const Color(0xFFF8FAFC),
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 16,
                   vertical: 12,
@@ -1934,7 +2112,9 @@ class _WatchMediaScreenState extends State<WatchMediaScreen> {
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(24),
                   borderSide: BorderSide(
-                    color: isDark ? AppColors.darkBorder : const Color(0xFFE2E8F0),
+                    color: isDark
+                        ? AppColors.darkBorder
+                        : const Color(0xFFE2E8F0),
                     width: 1,
                   ),
                 ),

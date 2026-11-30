@@ -97,8 +97,7 @@ class DesktopSidebar extends StatelessWidget {
           _SidebarItem(
             icon: LucideIcons.userRound,
             label: "Profile",
-            isSelected: currentLocation == AppRoutes.artistProfile ||
-                currentLocation == AppRoutes.subscription,
+            isSelected: currentLocation == AppRoutes.artistProfile,
             onTap: () {
               if (currentLocation != AppRoutes.artistProfile) {
                 context.go(AppRoutes.artistProfile);
@@ -182,11 +181,6 @@ class DesktopSidebar extends StatelessWidget {
           const Spacer(),
 
           // ── Secondary Navigation / Manage ─────────────────────
-          // _SidebarSubItem(
-          //   icon: LucideIcons.crown,
-          //   label: "Subscription",
-          //   onTap: () => context.push(AppRoutes.subscription),
-          // ),
           // _SidebarSubItem(
           //   icon: LucideIcons.bookmark,
           //   label: "Applied Auditions",

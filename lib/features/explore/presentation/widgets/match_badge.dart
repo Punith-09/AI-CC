@@ -18,7 +18,7 @@ class MatchBadge extends StatelessWidget {
         vertical: 6,
       ),
       decoration: BoxDecoration(
-        color: Colors.black.withOpacity(.45),
+        color: Colors.black.withValues(alpha: .45),
         borderRadius: BorderRadius.circular(30),
       ),
       child: Row(

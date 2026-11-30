@@ -67,7 +67,7 @@ class OtpAuthRepository {
   final DioClient _dioClient;
 
   OtpAuthRepository({DioClient? dioClient})
-      : _dioClient = dioClient ?? sl<DioClient>();
+    : _dioClient = dioClient ?? sl<DioClient>();
 
   Future<Map<String, dynamic>> _post(
     String path,
@@ -89,7 +89,8 @@ class OtpAuthRepository {
       final data = e.response?.data;
       if (data is Map) {
         final code = (data['error'] ?? 'UNKNOWN').toString();
-        final retryAfter = (data['retry_after'] as num?)?.toInt() ??
+        final retryAfter =
+            (data['retry_after'] as num?)?.toInt() ??
             int.tryParse(e.response?.headers.value('retry-after') ?? '');
         throw OtpApiException(code, retryAfter: retryAfter);
       }
@@ -128,20 +129,19 @@ class OtpAuthRepository {
 
       final name =
           (user['fullName'] ?? user['name'] ?? user['username'])?.toString() ??
-              '';
+          '';
       if (name.isNotEmpty) await ls.saveUserName(name);
 
       final photo =
           (user['profilePhoto'] ?? user['profile_photo'] ?? user['avatar'])
-                  ?.toString() ??
-              '';
+              ?.toString() ??
+          '';
       if (photo.isNotEmpty) await ls.saveUserProfilePhoto(photo);
 
       final role = (user['role'])?.toString() ?? '';
       if (role.isNotEmpty) await ls.saveUserRole(role);
 
-      final trkCode =
-          (user['trkCode'] ?? user['trk_code'])?.toString() ?? '';
+      final trkCode = (user['trkCode'] ?? user['trk_code'])?.toString() ?? '';
       if (trkCode.isNotEmpty) await ls.saveUserTrkCode(trkCode);
 
       final mobile = (user['mobile'])?.toString() ?? '';
@@ -164,12 +164,12 @@ class OtpAuthRepository {
   }
 
   Future<OtpVerifyResult> verifyOtp(String phone10, String otp) async {
-    final d =
-        await _post('/auth/otp/verify', {'phone': phone10, 'otp': otp});
+    final d = await _post('/auth/otp/verify', {'phone': phone10, 'otp': otp});
     if (d['needs_signup'] == true) {
       return OtpVerifyResult(
-          needsSignup: true,
-          signupToken: d['signup_token']?.toString());
+        needsSignup: true,
+        signupToken: d['signup_token']?.toString(),
+      );
     }
     await _saveSession(d);
     return OtpVerifyResult(needsSignup: false);
@@ -178,12 +178,16 @@ class OtpAuthRepository {
   Future<void> otpSignup({
     required String signupToken,
     required String username,
+    required bool termsAccepted,
+    required String termsVersion,
     String? email,
     String? fullName,
   }) async {
     final d = await _post('/auth/otp/signup', {
       'signup_token': signupToken,
       'username': username,
+      'terms_accepted': termsAccepted,
+      'terms_version': termsVersion,
       if (email != null && email.isNotEmpty) 'email': email,
       if (fullName != null && fullName.isNotEmpty) 'full_name': fullName,
     });
@@ -194,17 +198,18 @@ class OtpAuthRepository {
 
   Future<int> sendLinkOtp(String phone10) async {
     final token = LocalStorage.instance.getToken() ?? '';
-    final d = await _post(
-        '/auth/otp/link/send', {'phone': phone10},
-        bearer: token);
+    final d = await _post('/auth/otp/link/send', {
+      'phone': phone10,
+    }, bearer: token);
     return (d['resend_after_seconds'] as num?)?.toInt() ?? 30;
   }
 
   Future<void> verifyLinkOtp(String phone10, String otp) async {
     final token = LocalStorage.instance.getToken() ?? '';
-    await _post(
-        '/auth/otp/link/verify', {'phone': phone10, 'otp': otp},
-        bearer: token);
+    await _post('/auth/otp/link/verify', {
+      'phone': phone10,
+      'otp': otp,
+    }, bearer: token);
     await LocalStorage.instance.saveUserMobile(phone10);
   }
 }

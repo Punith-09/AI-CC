@@ -232,7 +232,7 @@ class _QuickActionChip extends StatelessWidget {
   final String title;
   final bool isDark;
 
-  const _QuickActionChip({required this.icon, required this.title, this.isDark = false});
+  const _QuickActionChip({required this.icon, required this.title}) : isDark = false;
 
   @override
   Widget build(BuildContext context) {
