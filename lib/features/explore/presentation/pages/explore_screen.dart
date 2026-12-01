@@ -25,7 +25,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<ExploreProvider>().fetchExploreUsers();
+      if (!mounted) return;
+      context.read<ExploreProvider>().clearFilters();
     });
   }
 

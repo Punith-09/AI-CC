@@ -22,6 +22,7 @@ class HomeFeedProvider extends ChangeNotifier {
   String? _videoErrorMessage;
   int _videoOffset = 0;
   bool _hasFetchedVideos = false;
+  int _currentVideoIndex = 0;
   static const int _videoPageSize = 4;
 
   List<FeedPostModel> get posts => _posts;
@@ -38,6 +39,13 @@ class HomeFeedProvider extends ChangeNotifier {
   String? get videoErrorMessage => _videoErrorMessage;
   bool get hasFetchedVideos => _hasFetchedVideos;
   int get videoOffset => _videoOffset;
+  int get currentVideoIndex => _currentVideoIndex;
+
+  void setCurrentVideoIndex(int index) {
+    if (index >= 0 && _currentVideoIndex != index) {
+      _currentVideoIndex = index;
+    }
+  }
 
   Future<void> fetchFeed({bool isRefresh = false}) async {
     if (!isRefresh && _posts.isNotEmpty) {
@@ -103,6 +111,7 @@ class HomeFeedProvider extends ChangeNotifier {
     if (isRefresh) {
       _hasMoreVideos = true;
       _videoOffset = 0;
+      _currentVideoIndex = 0;
     }
     notifyListeners();
 
@@ -132,6 +141,44 @@ class HomeFeedProvider extends ChangeNotifier {
       _isVideoLoading = false;
       _videoErrorMessage = e.toString().replaceFirst('Exception: ', '');
       notifyListeners();
+    }
+  }
+
+  /// Checks the first page of videos silently in the background.
+  /// If newly uploaded videos exist that are not yet in [_videoPosts],
+  /// prepends them at index 0, resets [_currentVideoIndex] to 0, and returns true.
+  /// Returns false if no new videos were found (preserving the user's current position).
+  Future<bool> checkForNewVideos() async {
+    if (_isVideoLoading) return false;
+    try {
+      final latestVideos = await _homeRepository.getVideosFeed(
+        limit: _videoPageSize,
+        offset: 0,
+      );
+      if (latestVideos.isEmpty) return false;
+
+      final existingIds =
+          _videoPosts.map((v) => v.id).where((id) => id.isNotEmpty).toSet();
+      final List<FeedPostModel> newItems = [];
+      for (final v in latestVideos) {
+        if (v.id.isNotEmpty && !existingIds.contains(v.id)) {
+          existingIds.add(v.id);
+          newItems.add(v);
+        }
+      }
+
+      if (newItems.isEmpty) return false;
+
+      _videoPosts = [...newItems, ..._videoPosts];
+      _videoOffset += newItems.length;
+      _hasFetchedVideos = true;
+      _currentVideoIndex = 0;
+      notifyListeners();
+
+      _fetchVideoCommentCounts(newItems);
+      return true;
+    } catch (_) {
+      return false;
     }
   }
 
@@ -405,6 +452,7 @@ class HomeFeedProvider extends ChangeNotifier {
     _videoErrorMessage = null;
     _videoOffset = 0;
     _hasFetchedVideos = false;
+    _currentVideoIndex = 0;
     notifyListeners();
   }
 }

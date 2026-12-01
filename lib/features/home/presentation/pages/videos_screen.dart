@@ -35,6 +35,7 @@ class _VideosScreenState extends State<VideosScreen> with WidgetsBindingObserver
   bool _isMuted = false;
   int _lastLoadedPage = -1;
   int _lastPostsCount = 0;
+  bool _wasPausedByRoute = false;
 
   // GoRouter listener – detects tab switches and pushed routes
   VoidCallback? _routerListener;
@@ -42,7 +43,12 @@ class _VideosScreenState extends State<VideosScreen> with WidgetsBindingObserver
   @override
   void initState() {
     super.initState();
-    _pageController = PageController();
+    final feed = context.read<HomeFeedProvider>();
+    final initialIndex = feed.videoPosts.isNotEmpty
+        ? feed.currentVideoIndex.clamp(0, feed.videoPosts.length - 1)
+        : 0;
+    _currentPage = initialIndex;
+    _pageController = PageController(initialPage: initialIndex);
     _preloadManager = ReelsVideoControllerManager();
     WidgetsBinding.instance.addObserver(this);
 
@@ -51,8 +57,25 @@ class _VideosScreenState extends State<VideosScreen> with WidgetsBindingObserver
       final feed = context.read<HomeFeedProvider>();
       if (!feed.hasFetchedVideos && !feed.isVideoLoading) {
         feed.fetchVideos();
-      } else if (feed.videoPosts.isNotEmpty) {
-        _preloadManager.updateWindow(0, feed.videoPosts);
+      } else {
+        if (feed.videoPosts.isNotEmpty) {
+          _preloadManager.updateWindow(_currentPage, feed.videoPosts);
+        }
+        // Silently check if any newly uploaded videos are available;
+        // if so, jump to the new videos, otherwise keep the user where they stopped.
+        feed.checkForNewVideos().then((hasNew) {
+          if (!mounted || !hasNew) return;
+          setState(() {
+            _currentPage = 0;
+            _lastLoadedPage = 0;
+            _lastPostsCount = feed.videoPosts.length;
+          });
+          if (_pageController.hasClients) {
+            _pageController.jumpToPage(0);
+          }
+          _preloadManager.playOnly(0);
+          _preloadManager.updateWindow(0, feed.videoPosts);
+        });
       }
 
       // Start listening to route changes so we can pause when navigating away
@@ -68,7 +91,15 @@ class _VideosScreenState extends State<VideosScreen> with WidgetsBindingObserver
       final location = router.routerDelegate.currentConfiguration.uri.toString();
       // If the current top route is NOT the videos tab, pause everything
       if (location != AppRoutes.videos) {
+        _wasPausedByRoute = true;
         _preloadManager.pauseAll();
+      } else if (_wasPausedByRoute) {
+        _wasPausedByRoute = false;
+        final ctrl = _preloadManager.getController(_currentPage);
+        if (ctrl != null && ctrl.value.isInitialized) {
+          ctrl.setVolume(_isMuted ? 0.0 : 1.0);
+          ctrl.play();
+        }
       }
     };
     router.routerDelegate.addListener(_routerListener!);
@@ -264,6 +295,7 @@ class _VideosScreenState extends State<VideosScreen> with WidgetsBindingObserver
               setState(() {
                 _currentPage = index;
               });
+              feedProvider.setCurrentVideoIndex(index);
               // Stop every other reel immediately when user swipes
               _preloadManager.playOnly(index);
               _preloadManager.updateWindow(index, videoPosts);

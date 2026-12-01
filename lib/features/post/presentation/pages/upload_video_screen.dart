@@ -259,6 +259,7 @@ class _UploadVideoScreenState extends State<UploadVideoScreen> {
       try {
         if (sl.isRegistered<HomeFeedProvider>()) {
           sl<HomeFeedProvider>().refreshFeed();
+          sl<HomeFeedProvider>().checkForNewVideos();
         }
       } catch (_) {}
 

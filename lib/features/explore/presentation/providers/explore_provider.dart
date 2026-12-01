@@ -122,8 +122,11 @@ class ExploreProvider with ChangeNotifier {
     }
   }
 
-  void clearFilters() {
+  void clearFilters({bool fetch = true}) {
     _selectedCategory = '';
+    _selectedLocation = 'Anywhere';
+    _searchQuery = '';
+    _sortOption = ExploreSortOption.firstToLast;
     filterDepartment = '';
     filterGender = '';
     filterAgeFrom = '';
@@ -137,7 +140,9 @@ class ExploreProvider with ChangeNotifier {
     filterHeightTo = '';
     filterRole = '';
     filterProjectType = '';
-    fetchExploreUsers();
+    if (fetch) {
+      fetchExploreUsers();
+    }
   }
 
   Future<void> fetchExploreUsers() async {

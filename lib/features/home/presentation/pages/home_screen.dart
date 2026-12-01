@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
 import '../../../../common/widgets/app_background.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/responsive/responsive_breakpoints.dart';
