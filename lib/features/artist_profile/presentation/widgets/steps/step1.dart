@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:aicc/core/constants/app_colors.dart';
 import 'package:aicc/core/utils/location_data.dart';
 import 'profile_form_data.dart';
@@ -253,6 +254,29 @@ class _Step1BasicInfoState extends State<Step1BasicInfo> {
                 ],
               ),
             ),
+          ),
+
+          // Aadhaar / PAN Card (Optional)
+          const StepFieldLabel(title: 'Aadhaar / PAN Card (Optional)'),
+          StepTextField(
+            controller: widget.data.idProofController,
+            hint: 'Enter Aadhaar or PAN number',
+            textCapitalization: TextCapitalization.characters,
+            maxLength: 12,
+            inputFormatters: [
+              FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9]')),
+              LengthLimitingTextInputFormatter(12),
+            ],
+            validator: (value) {
+              final clean = (value ?? '').trim().toUpperCase();
+              if (clean.isEmpty) return null;
+              final isAadhaar = RegExp(r'^[0-9]{12}$').hasMatch(clean);
+              final isPan = RegExp(r'^[A-Z]{5}[0-9]{4}[A-Z]$').hasMatch(clean);
+              if (!isAadhaar && !isPan) {
+                return 'Enter a valid 12-digit Aadhaar or 10-character PAN number';
+              }
+              return null;
+            },
           ),
 
           // Gender

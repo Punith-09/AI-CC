@@ -8,6 +8,7 @@ class ProfileFormData {
   late final TextEditingController stageNameController;
   late final TextEditingController mobileController;
   late final TextEditingController emailController;
+  late final TextEditingController idProofController;
   String? dobDay;
   String? dobMonth;
   String? dobYear;
@@ -66,6 +67,7 @@ class ProfileFormData {
         TextEditingController(text: initialProfile?.mobile ?? '');
     emailController =
         TextEditingController(text: initialProfile?.email ?? '');
+    idProofController = TextEditingController();
 
     if (initialProfile?.gender != null && initialProfile!.gender.isNotEmpty) {
       gender = initialProfile.gender;
@@ -137,6 +139,7 @@ class ProfileFormData {
     stageNameController.dispose();
     mobileController.dispose();
     emailController.dispose();
+    idProofController.dispose();
     instituteController.dispose();
     heightController.dispose();
     weightController.dispose();
@@ -204,6 +207,7 @@ class ProfileFormData {
     }
 
     addIfNotEmpty('gender', gender);
+    addIfNotEmpty('idProof', idProofController.text.toUpperCase());
     addIfNotEmpty('country', country);
     addIfNotEmpty('state', state);
     addIfNotEmpty('city', city);

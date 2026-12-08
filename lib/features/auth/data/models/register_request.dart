@@ -44,6 +44,7 @@ class RegisterRequest {
   final String? resume;
   final String? awards;
   final String? bio;
+  final String? idProof;
 
   RegisterRequest({
     required this.username,
@@ -91,6 +92,7 @@ class RegisterRequest {
     this.resume,
     this.awards,
     this.bio,
+    this.idProof,
   });
 
   Map<String, dynamic> toJson() {
@@ -142,6 +144,7 @@ class RegisterRequest {
     if (resume != null) data['resume'] = resume;
     if (awards != null) data['awards'] = awards;
     if (bio != null) data['bio'] = bio;
+    if (idProof != null && idProof!.isNotEmpty) data['idProof'] = idProof;
 
     return data;
   }

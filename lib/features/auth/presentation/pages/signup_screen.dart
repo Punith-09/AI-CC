@@ -33,6 +33,13 @@ bool _isValidMobile(String mobile) {
   return mobileRegex.hasMatch(mobile);
 }
 
+bool _isValidAadhaarOrPan(String value) {
+  final clean = value.trim().toUpperCase();
+  final aadhaarRegex = RegExp(r'^[0-9]{12}$');
+  final panRegex = RegExp(r'^[A-Z]{5}[0-9]{4}[A-Z]$');
+  return aadhaarRegex.hasMatch(clean) || panRegex.hasMatch(clean);
+}
+
 class SignupScreen extends StatefulWidget {
   final String? initialMobile;
 
@@ -49,6 +56,7 @@ class _SignupScreenState extends State<SignupScreen> {
   final TextEditingController _passwordController = TextEditingController();
   late final TextEditingController _mobileController;
   final TextEditingController _ageController = TextEditingController();
+  final TextEditingController _idProofController = TextEditingController();
   String? _selectedGender;
   bool _agreedToTerms = false;
   bool _isPasswordVisible = false;
@@ -70,6 +78,7 @@ class _SignupScreenState extends State<SignupScreen> {
     _passwordController.dispose();
     _mobileController.dispose();
     _ageController.dispose();
+    _idProofController.dispose();
     super.dispose();
   }
 
@@ -128,6 +137,17 @@ class _SignupScreenState extends State<SignupScreen> {
       return;
     }
 
+    // ── Optional Aadhaar / PAN validation ────────────────────────────────────
+    final idProof = _idProofController.text.trim().toUpperCase();
+    if (idProof.isNotEmpty && !_isValidAadhaarOrPan(idProof)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter a valid 12-digit Aadhaar or 10-character PAN number'),
+        ),
+      );
+      return;
+    }
+
     // ── Terms check ───────────────────────────────────────────────────────────
     if (!_agreedToTerms) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -150,6 +170,7 @@ class _SignupScreenState extends State<SignupScreen> {
       mobile: mobile,
       age: int.tryParse(_ageController.text.trim()) ?? 0,
       gender: _selectedGender!,
+      idProof: idProof.isNotEmpty ? idProof : null,
     );
 
     final success = await context.read<AuthProvider>().register(request);
@@ -325,6 +346,19 @@ class _SignupScreenState extends State<SignupScreen> {
                               hint: 'Age',
                               controller: _ageController,
                               keyboardType: TextInputType.number,
+                            ),
+
+                            const SizedBox(height: 16),
+
+                            _buildTextField(
+                              hint: 'Aadhaar / PAN Card (Optional)',
+                              controller: _idProofController,
+                              textCapitalization: TextCapitalization.characters,
+                              maxLength: 12,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9]')),
+                                LengthLimitingTextInputFormatter(12),
+                              ],
                             ),
 
                             const SizedBox(height: 16),
@@ -510,6 +544,7 @@ class _SignupScreenState extends State<SignupScreen> {
     bool obscureText = false,
     bool isPassword = false,
     TextInputType keyboardType = TextInputType.text,
+    TextCapitalization textCapitalization = TextCapitalization.none,
     int? maxLength,
     List<TextInputFormatter>? inputFormatters,
   }) {
@@ -517,6 +552,7 @@ class _SignupScreenState extends State<SignupScreen> {
       controller: controller,
       obscureText: isPassword ? !_isPasswordVisible : obscureText,
       keyboardType: keyboardType,
+      textCapitalization: textCapitalization,
       textInputAction: TextInputAction.next,
       maxLength: maxLength,
       inputFormatters: inputFormatters,

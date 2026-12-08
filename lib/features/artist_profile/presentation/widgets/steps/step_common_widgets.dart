@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:aicc/core/constants/app_colors.dart';
 
 /// Common UI components for Complete Profile steps matching designs and themes.
@@ -97,7 +98,10 @@ class StepTextField extends StatelessWidget {
   final TextEditingController controller;
   final String hint;
   final TextInputType? keyboardType;
+  final TextCapitalization textCapitalization;
   final int maxLines;
+  final int? maxLength;
+  final List<TextInputFormatter>? inputFormatters;
   final bool readOnly;
   final VoidCallback? onTap;
   final String? Function(String?)? validator;
@@ -107,7 +111,10 @@ class StepTextField extends StatelessWidget {
     required this.controller,
     required this.hint,
     this.keyboardType,
+    this.textCapitalization = TextCapitalization.none,
     this.maxLines = 1,
+    this.maxLength,
+    this.inputFormatters,
     this.readOnly = false,
     this.onTap,
     this.validator,
@@ -124,13 +131,17 @@ class StepTextField extends StatelessWidget {
     return TextFormField(
       controller: controller,
       keyboardType: keyboardType,
+      textCapitalization: textCapitalization,
       maxLines: maxLines,
+      maxLength: maxLength,
+      inputFormatters: inputFormatters,
       readOnly: readOnly,
       onTap: onTap,
       style: TextStyle(color: textColor, fontSize: 14),
       validator: validator,
       decoration: InputDecoration(
         hintText: hint,
+        counterText: '',
         hintStyle: TextStyle(color: hintColor, fontSize: 14),
         filled: false,
         contentPadding:
